@@ -6,9 +6,9 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "HotelGo – find the cheapest hotel",
+  title: "HotelGo – hotel price alerts",
   description:
-    "Ask for a hotel in plain words. HotelGo compares booking sites and shows the lowest price first.",
+    "Watch hotel prices for your trip and get an email when a stay meets your nightly budget.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
