@@ -75,6 +75,15 @@ The pitch: the Traveler plan costs $10/month, and one good alert can save more t
 4. Whether `property_token` stays the same over weeks (we store it on hotel watches).
 5. That the free plan's usage can be read from SerpApi's account endpoint without using a search.
 
+### Live sample on 2026-12-16
+
+Four requests used Patong on Jan 20–22, 2027, two adults, a $200 ceiling, the first property's token, “Amari Phuket” autocomplete and a repeat of the original area search. Trimmed fixtures are in `tests/fixtures/serpapi`. URLs retain only their origin.
+
+- The area response had 18 priced properties. The first showed $15 before taxes and $16 after taxes per night, $29 and $32 respectively for the stay. The lowest field matched the after-tax rate. Prefer the explicit after-tax value. This sample did not establish which price the provider uses for the ceiling. Recheck every price locally against the inclusive budget.
+- The same token worked immediately for hotel details, including a Booking.com rate with a Google-hosted link. The area result lacked that source breakdown. Token stability across days and a comparison against the live booking page remain unverified.
+- Autocomplete returned only generic text for this query. Only suggestions with a property token can be selected. The picker asks for a more specific query when there are none.
+- Account calls returned remaining credits and a renewal date. The immediate counter moved from 249 to 248 across all four requests. The repeat matched the area result, but the observed counter cannot establish individual charges or cache behavior.
+
 ## 5. Approaches considered
 
 **Architecture**

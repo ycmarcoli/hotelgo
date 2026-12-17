@@ -129,13 +129,7 @@ async function verify(apiKey: string) {
     });
     for (const [name, data] of fixtures)
       await writeFile("tests/fixtures/serpapi/" + name + ".json", data);
-    if (
-      !hotel.ok ||
-      !hotel.data ||
-      !suggestions.ok ||
-      !suggestions.data.length ||
-      !repeated.ok
-    )
+    if (!hotel.ok || !hotel.data || !suggestions.ok || !repeated.ok)
       throw new Error(
         "Some responses did not parse. Inspect trimmed fixtures.",
       );

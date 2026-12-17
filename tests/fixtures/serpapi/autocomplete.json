@@ -1,14 +1,26 @@
 {
+  "search_metadata": {},
+  "search_parameters": {
+    "q": "Amari Phuket",
+    "gl": "us",
+    "hl": "en",
+    "currency": "USD"
+  },
   "suggestions": [
     {
-      "value": "Amari Phuket",
-      "property_token": "token",
-      "location": "Patong",
-      "type": "accommodation"
+      "value": "amari phuket"
     },
     {
-      "value": "Amari",
-      "type": "accommodation"
+      "value": "amari phuket thailand"
+    },
+    {
+      "value": "amari phuket hotel"
+    },
+    {
+      "value": "amari phuket resort"
+    },
+    {
+      "value": "amari phuket patong"
     }
   ]
 }

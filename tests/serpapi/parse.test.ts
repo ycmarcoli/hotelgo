@@ -23,13 +23,26 @@ test("area and detail responses identify a hotel with a nightly price", () => {
   }
 });
 test("suggestions require a usable property token", () => {
-  expect(parseSuggestions(autocomplete)[0]).toMatchObject({
-    propertyToken: expect.any(String) as unknown,
-    name: expect.any(String) as unknown,
-  });
+  expect(parseSuggestions(autocomplete)).toEqual([]);
+  expect(
+    parseSuggestions({
+      suggestions: [{ value: "Amari Phuket", property_token: "amari" }],
+    }),
+  ).toMatchObject([{ propertyToken: "amari", name: "Amari Phuket" }]);
   expect(
     parseSuggestions({ suggestions: [{ value: "generic term" }] }),
   ).toEqual([]);
+});
+test("Patong live results use the inclusive rate and detail booking site", () => {
+  expect(parseProperties(area)[0]).toMatchObject({
+    lowestPrice: 16,
+    lowestPriceBeforeTaxes: 15,
+  });
+  expect(parseProperty(hotel)).toMatchObject({
+    bestSource: "Booking.com",
+    lowestPrice: 16,
+    link: "https://www.google.com/",
+  });
 });
 test("missing data, invalid rates and priceless properties are skipped", () => {
   for (const body of [

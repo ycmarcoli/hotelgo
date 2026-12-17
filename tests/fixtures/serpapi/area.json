@@ -1,31 +1,398 @@
 {
+  "search_metadata": {
+    "google_hotels_url": "https://www.google.com/"
+  },
+  "search_parameters": {
+    "q": "Patong, Phuket, Thailand",
+    "gl": "us",
+    "hl": "en",
+    "currency": "USD",
+    "check_in_date": "2027-01-20",
+    "check_out_date": "2027-01-22",
+    "adults": 2,
+    "children": 0,
+    "max_price": "200"
+  },
   "properties": [
     {
-      "name": "Palm Lodge",
-      "property_token": "test-token",
-      "hotel_class": "4-star hotel",
-      "overall_rating": 4.1,
-      "amenities": ["Pool", "Beach access"],
+      "name": "Salika Hostel Patong Phuket",
+      "link": "https://www.hotelsphuketnow.com/",
+      "property_token": "ChkI7_u4mpufoq1WGg0vZy8xMXkwYmsxOHRfEAE",
       "rate_per_night": {
-        "extracted_lowest": 138,
-        "extracted_before_taxes_fees": 120,
-        "extracted_after_taxes_fees": 138
+        "extracted_display_price": 15,
+        "extracted_lowest": 16,
+        "extracted_before_taxes_fees": 15,
+        "extracted_after_taxes_fees": 16
       },
-      "prices": [
-        {
-          "source": "Site A",
-          "rate_per_night": {
-            "extracted_lowest": 148
-          }
-        },
-        {
-          "source": "Site B",
-          "rate_per_night": {
-            "extracted_lowest": 138
-          },
-          "free_cancellation": true,
-          "link": "https://example.com/offer"
-        }
+      "total_rate": {
+        "extracted_display_price": 29,
+        "extracted_lowest": 32,
+        "extracted_before_taxes_fees": 29,
+        "extracted_after_taxes_fees": 32
+      },
+      "overall_rating": 2.2,
+      "reviews": 10
+    },
+    {
+      "name": "Best Inn Hostel and Café - Patong Beach",
+      "property_token": "ChoI7reqpfCSl82RARoNL2cvMTF5bXh5eGZ5aBAB",
+      "rate_per_night": {
+        "extracted_display_price": 17,
+        "extracted_lowest": 18,
+        "extracted_before_taxes_fees": 17,
+        "extracted_after_taxes_fees": 18
+      },
+      "total_rate": {
+        "extracted_display_price": 34,
+        "extracted_lowest": 37,
+        "extracted_before_taxes_fees": 34,
+        "extracted_after_taxes_fees": 37
+      },
+      "overall_rating": 3.9,
+      "reviews": 58
+    },
+    {
+      "name": "STP1919house",
+      "property_token": "ChkItaidzqCWldsSGg0vZy8xMXR3dHFwNmQyEAE",
+      "rate_per_night": {
+        "extracted_display_price": 19,
+        "extracted_lowest": 21,
+        "extracted_before_taxes_fees": 19,
+        "extracted_after_taxes_fees": 21
+      },
+      "total_rate": {
+        "extracted_display_price": 38,
+        "extracted_lowest": 42,
+        "extracted_before_taxes_fees": 38,
+        "extracted_after_taxes_fees": 42
+      },
+      "overall_rating": 3.4,
+      "reviews": 25
+    },
+    {
+      "name": "RQ Phuket Patong Beach by Collection O",
+      "link": "https://www.oyorooms.com/",
+      "property_token": "ChkI9b-jzr3XrOAPGg0vZy8xMW1kMnl0OXdnEAE",
+      "rate_per_night": {
+        "extracted_display_price": 20,
+        "extracted_lowest": 21,
+        "extracted_before_taxes_fees": 20,
+        "extracted_after_taxes_fees": 21
+      },
+      "total_rate": {
+        "extracted_display_price": 39,
+        "extracted_lowest": 42,
+        "extracted_before_taxes_fees": 39,
+        "extracted_after_taxes_fees": 42
+      },
+      "overall_rating": 3.3,
+      "reviews": 32,
+      "amenities": [
+        "Free Wi-Fi",
+        "Parking"
+      ]
+    },
+    {
+      "name": "Islanda hotel Patong",
+      "link": "http://www.zephyrhousehotels.com/",
+      "property_token": "ChgIwqaExeyYi_emARoLL2cvMXRkamY3ajAQAQ",
+      "rate_per_night": {
+        "extracted_display_price": 21,
+        "extracted_lowest": 25,
+        "extracted_before_taxes_fees": 21,
+        "extracted_after_taxes_fees": 25
+      },
+      "total_rate": {
+        "extracted_display_price": 41,
+        "extracted_lowest": 49,
+        "extracted_before_taxes_fees": 41,
+        "extracted_after_taxes_fees": 49
+      },
+      "hotel_class": "2-star hotel",
+      "extracted_hotel_class": 2,
+      "overall_rating": 3.6,
+      "reviews": 267,
+      "amenities": [
+        "Breakfast",
+        "Free Wi-Fi",
+        "Free parking",
+        "Air conditioning",
+        "Restaurant",
+        "Airport shuttle",
+        "Full-service laundry",
+        "Kid-friendly"
+      ]
+    },
+    {
+      "name": "Sundiva Guest House",
+      "link": "https://www.booking.com/",
+      "property_token": "ChoIlZ6l-qW5u-bUARoNL2cvMTF4bGgza3pfNBAB",
+      "rate_per_night": {
+        "extracted_display_price": 22,
+        "extracted_lowest": 24,
+        "extracted_before_taxes_fees": 22,
+        "extracted_after_taxes_fees": 24
+      },
+      "total_rate": {
+        "extracted_display_price": 43,
+        "extracted_lowest": 47,
+        "extracted_before_taxes_fees": 43,
+        "extracted_after_taxes_fees": 47
+      },
+      "overall_rating": 4.1,
+      "reviews": 27,
+      "amenities": [
+        "Free Wi-Fi",
+        "Free parking",
+        "Air conditioning"
+      ]
+    },
+    {
+      "name": "Hamana Patong House",
+      "property_token": "ChkInIfZ0bL5yqVyGg0vZy8xMXpfdnAwYzB3EAE",
+      "rate_per_night": {
+        "extracted_display_price": 23,
+        "extracted_lowest": 25,
+        "extracted_before_taxes_fees": 23,
+        "extracted_after_taxes_fees": 25
+      },
+      "total_rate": {
+        "extracted_display_price": 46,
+        "extracted_lowest": 50,
+        "extracted_before_taxes_fees": 46,
+        "extracted_after_taxes_fees": 50
+      },
+      "overall_rating": 4.7,
+      "reviews": 13,
+      "amenities": [
+        "Free parking",
+        "Air conditioning"
+      ]
+    },
+    {
+      "name": "Phuket Inn Patong Hub",
+      "property_token": "ChkIoOm-hLeEkbV1Gg0vZy8xMWxkdzFkemdqEAE",
+      "rate_per_night": {
+        "extracted_display_price": 25,
+        "extracted_lowest": 26,
+        "extracted_before_taxes_fees": 25,
+        "extracted_after_taxes_fees": 26
+      },
+      "total_rate": {
+        "extracted_display_price": 49,
+        "extracted_lowest": 53,
+        "extracted_before_taxes_fees": 49,
+        "extracted_after_taxes_fees": 53
+      },
+      "overall_rating": 4.7,
+      "reviews": 169,
+      "amenities": [
+        "Free Wi-Fi",
+        "Air conditioning",
+        "Restaurant"
+      ]
+    },
+    {
+      "name": "Black Pantera Hostel",
+      "property_token": "ChkI1KvAtKCl9o5jGg0vZy8xMXNzZHNoYjBmEAE",
+      "rate_per_night": {
+        "extracted_display_price": 26,
+        "extracted_lowest": 29,
+        "extracted_before_taxes_fees": 26,
+        "extracted_after_taxes_fees": 29
+      },
+      "total_rate": {
+        "extracted_display_price": 53,
+        "extracted_lowest": 58,
+        "extracted_before_taxes_fees": 53,
+        "extracted_after_taxes_fees": 58
+      },
+      "overall_rating": 4.2,
+      "reviews": 269,
+      "amenities": [
+        "Wi-Fi",
+        "Airport shuttle"
+      ]
+    },
+    {
+      "name": "Royal Waves Hotel, Patong Beach",
+      "link": "https://www.hotelsphuketnow.com/",
+      "property_token": "ChoI6_uLwfqotNu3ARoNL2cvMTF3Zmx4amZnNBAB",
+      "rate_per_night": {
+        "extracted_display_price": 30,
+        "extracted_lowest": 35,
+        "extracted_before_taxes_fees": 30,
+        "extracted_after_taxes_fees": 35
+      },
+      "total_rate": {
+        "extracted_display_price": 60,
+        "extracted_lowest": 70,
+        "extracted_before_taxes_fees": 60,
+        "extracted_after_taxes_fees": 70
+      },
+      "overall_rating": 3.2,
+      "reviews": 56
+    },
+    {
+      "name": "Innarm House Patong",
+      "property_token": "ChkIwuC4n6C1hfp0Gg0vZy8xMXRqY3ltMzA2EAE",
+      "rate_per_night": {
+        "extracted_display_price": 30,
+        "extracted_lowest": 35,
+        "extracted_before_taxes_fees": 30,
+        "extracted_after_taxes_fees": 35
+      },
+      "total_rate": {
+        "extracted_display_price": 60,
+        "extracted_lowest": 70,
+        "extracted_before_taxes_fees": 60,
+        "extracted_after_taxes_fees": 70
+      },
+      "overall_rating": 3.5,
+      "reviews": 20
+    },
+    {
+      "name": "Bambus Restaurant, Bar & Hostel",
+      "property_token": "ChoIj4_QnoG42f2eARoNL2cvMTFjbWQwMjRsbhAB",
+      "rate_per_night": {
+        "extracted_display_price": 29,
+        "extracted_lowest": 31,
+        "extracted_before_taxes_fees": 29,
+        "extracted_after_taxes_fees": 31
+      },
+      "total_rate": {
+        "extracted_display_price": 58,
+        "extracted_lowest": 63,
+        "extracted_before_taxes_fees": 58,
+        "extracted_after_taxes_fees": 63
+      },
+      "overall_rating": 4.7,
+      "reviews": 344
+    },
+    {
+      "name": "SHERRY'S GUEST HOUSE",
+      "property_token": "ChkI7sWfjv2Zn7wxGg0vZy8xMWwyNGJjY185EAE",
+      "rate_per_night": {
+        "extracted_display_price": 29,
+        "extracted_lowest": 31,
+        "extracted_before_taxes_fees": 29,
+        "extracted_after_taxes_fees": 31
+      },
+      "total_rate": {
+        "extracted_display_price": 58,
+        "extracted_lowest": 63,
+        "extracted_before_taxes_fees": 58,
+        "extracted_after_taxes_fees": 63
+      },
+      "overall_rating": 4,
+      "reviews": 27
+    },
+    {
+      "name": "Nice to C U Guesthouse",
+      "property_token": "ChkIp76c5uTL4bExGg0vZy8xMWxfOHp6eWI2EAE",
+      "rate_per_night": {
+        "extracted_display_price": 29,
+        "extracted_lowest": 31,
+        "extracted_before_taxes_fees": 29,
+        "extracted_after_taxes_fees": 31
+      },
+      "total_rate": {
+        "extracted_display_price": 58,
+        "extracted_lowest": 63,
+        "extracted_before_taxes_fees": 58,
+        "extracted_after_taxes_fees": 63
+      },
+      "overall_rating": 3.8,
+      "reviews": 13
+    },
+    {
+      "name": "LA CASA PATONG",
+      "property_token": "ChoIi_KNhfqr-MPjARoNL2cvMTF3YnpnbWxrNBAB",
+      "rate_per_night": {
+        "extracted_display_price": 35,
+        "extracted_lowest": 42,
+        "extracted_before_taxes_fees": 35,
+        "extracted_after_taxes_fees": 42
+      },
+      "total_rate": {
+        "extracted_display_price": 71,
+        "extracted_lowest": 83,
+        "extracted_before_taxes_fees": 71,
+        "extracted_after_taxes_fees": 83
+      },
+      "overall_rating": 4.5,
+      "reviews": 455,
+      "amenities": [
+        "Free Wi-Fi",
+        "Airport shuttle"
+      ]
+    },
+    {
+      "name": "Royal Vista Patong",
+      "link": "https://royalvista.top/",
+      "property_token": "ChoIyaPZgfHwi-akARoNL2cvMTFrM3RtOGZjaBAB",
+      "rate_per_night": {
+        "extracted_display_price": 32,
+        "extracted_lowest": 35,
+        "extracted_before_taxes_fees": 32,
+        "extracted_after_taxes_fees": 35
+      },
+      "total_rate": {
+        "extracted_display_price": 64,
+        "extracted_lowest": 69,
+        "extracted_before_taxes_fees": 64,
+        "extracted_after_taxes_fees": 69
+      },
+      "hotel_class": "3-star hotel",
+      "extracted_hotel_class": 3,
+      "overall_rating": 3.9,
+      "reviews": 128,
+      "amenities": [
+        "Free Wi-Fi",
+        "Free parking",
+        "Air conditioning",
+        "Restaurant",
+        "Airport shuttle",
+        "Accessible"
+      ]
+    },
+    {
+      "name": "MAWA ANLE Hostel",
+      "property_token": "ChoIjePH9_nNydOZARoNL2cvMTF5OW5yeDZsXxAB",
+      "rate_per_night": {
+        "extracted_display_price": 29,
+        "extracted_lowest": 32,
+        "extracted_before_taxes_fees": 29,
+        "extracted_after_taxes_fees": 32
+      },
+      "total_rate": {
+        "extracted_display_price": 59,
+        "extracted_lowest": 64,
+        "extracted_before_taxes_fees": 59,
+        "extracted_after_taxes_fees": 64
+      },
+      "overall_rating": 4.3,
+      "reviews": 11
+    },
+    {
+      "name": "Jasmine Residence",
+      "property_token": "ChkIjpfHir7m3JMqGg0vZy8xMW1sMmN3dG5sEAE",
+      "rate_per_night": {
+        "extracted_display_price": 32,
+        "extracted_lowest": 35,
+        "extracted_before_taxes_fees": 32,
+        "extracted_after_taxes_fees": 35
+      },
+      "total_rate": {
+        "extracted_display_price": 65,
+        "extracted_lowest": 70,
+        "extracted_before_taxes_fees": 65,
+        "extracted_after_taxes_fees": 70
+      },
+      "overall_rating": 4,
+      "reviews": 22,
+      "amenities": [
+        "Air conditioning"
       ]
     }
   ]

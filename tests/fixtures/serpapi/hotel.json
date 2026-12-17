@@ -1,17 +1,50 @@
 {
-  "name": "Palm Lodge",
-  "property_token": "test-token",
-  "rate_per_night": {
-    "extracted_lowest": 138
+  "search_metadata": {
+    "google_hotels_url": "https://www.google.com/"
   },
-  "extracted_hotel_class": 4,
+  "search_parameters": {
+    "gl": "us",
+    "hl": "en",
+    "currency": "USD",
+    "check_in_date": "2027-01-20",
+    "check_out_date": "2027-01-22",
+    "adults": 2,
+    "children": 0,
+    "property_token": "ChkI7_u4mpufoq1WGg0vZy8xMXkwYmsxOHRfEAE"
+  },
+  "name": "Salika Hostel Patong Phuket",
+  "link": "https://www.hotelsphuketnow.com/",
+  "property_token": "ChkI7_u4mpufoq1WGg0vZy8xMXkwYmsxOHRfEAE",
+  "rate_per_night": {
+    "extracted_display_price": 15,
+    "extracted_lowest": 16,
+    "extracted_before_taxes_fees": 15,
+    "extracted_after_taxes_fees": 16
+  },
+  "total_rate": {
+    "extracted_display_price": 29,
+    "extracted_lowest": 32,
+    "extracted_before_taxes_fees": 29,
+    "extracted_after_taxes_fees": 32
+  },
   "prices": [
     {
-      "source": "Site B",
+      "source": "Booking.com",
+      "link": "https://www.google.com/",
       "rate_per_night": {
-        "extracted_lowest": 138
+        "extracted_display_price": 15,
+        "extracted_lowest": 16,
+        "extracted_before_taxes_fees": 15,
+        "extracted_after_taxes_fees": 16
       },
-      "link": "https://example.com/offer"
+      "total_rate": {
+        "extracted_display_price": 29,
+        "extracted_lowest": 32,
+        "extracted_before_taxes_fees": 29,
+        "extracted_after_taxes_fees": 32
+      }
     }
-  ]
+  ],
+  "overall_rating": 2.2,
+  "reviews": 10
 }
