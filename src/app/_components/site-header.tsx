@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "~/components/ui/button";
-import { auth, signIn, signInProviders } from "~/server/auth";
+import { auth } from "~/server/auth";
 
 import { LogoMark } from "./icons";
 
@@ -20,39 +20,28 @@ export async function SiteHeader() {
         </span>
       </Link>
       <nav aria-label="Main" className="flex flex-wrap items-center gap-2">
-        <a
-          href="#nearby"
-          className="text-foreground hover:text-deal px-3.5 py-2.5 text-[15px] font-medium"
+        <Link
+          className="hover:text-deal px-2 text-sm font-medium"
+          href="/upgrade"
         >
-          Nearby
-        </a>
+          Plans
+        </Link>
         {session?.user ? (
           <>
-            <span className="text-sm">{session.user.name}</span>
+            <Link
+              className="hover:text-deal px-2 text-sm font-medium"
+              href="/dashboard"
+            >
+              My watches
+            </Link>
             <Button asChild variant="ink-outline" size="pill">
-              <Link href="/api/auth/signout">Sign out</Link>
+              <Link href="/account">Account</Link>
             </Button>
           </>
-        ) : signInProviders.length ? (
-          signInProviders.map(({ id, name }) => (
-            <form
-              key={id}
-              action={async () => {
-                "use server";
-                await signIn(id, { redirectTo: "/" });
-              }}
-            >
-              <Button type="submit" variant="ink-outline" size="pill">
-                Sign in with {name}
-              </Button>
-            </form>
-          ))
         ) : (
-          <span className="text-muted-foreground text-sm">
-            {process.env.NODE_ENV === "development"
-              ? "Set up Google sign-in using the instructions in README.md."
-              : "Sign-in is currently unavailable."}
-          </span>
+          <Button asChild variant="ink-outline" size="pill">
+            <Link href="/signin">Sign in</Link>
+          </Button>
         )}
       </nav>
     </header>
