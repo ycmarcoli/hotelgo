@@ -1,0 +1,32 @@
+{
+  "properties": [
+    {
+      "name": "Palm Lodge",
+      "property_token": "test-token",
+      "hotel_class": "4-star hotel",
+      "overall_rating": 4.1,
+      "amenities": ["Pool", "Beach access"],
+      "rate_per_night": {
+        "extracted_lowest": 138,
+        "extracted_before_taxes_fees": 120,
+        "extracted_after_taxes_fees": 138
+      },
+      "prices": [
+        {
+          "source": "Site A",
+          "rate_per_night": {
+            "extracted_lowest": 148
+          }
+        },
+        {
+          "source": "Site B",
+          "rate_per_night": {
+            "extracted_lowest": 138
+          },
+          "free_cancellation": true,
+          "link": "https://example.com/offer"
+        }
+      ]
+    }
+  ]
+}

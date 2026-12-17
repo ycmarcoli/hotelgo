@@ -1,0 +1,17 @@
+{
+  "name": "Palm Lodge",
+  "property_token": "test-token",
+  "rate_per_night": {
+    "extracted_lowest": 138
+  },
+  "extracted_hotel_class": 4,
+  "prices": [
+    {
+      "source": "Site B",
+      "rate_per_night": {
+        "extracted_lowest": 138
+      },
+      "link": "https://example.com/offer"
+    }
+  ]
+}
