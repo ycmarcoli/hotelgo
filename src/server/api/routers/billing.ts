@@ -1,13 +1,10 @@
 import { TRPCError } from "@trpc/server";
 
+import { createCheckoutUrl, createPortalUrl } from "~/lib/billing/stripe";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
   appOrigin,
   getBillingStatus,
-  getOrCreateStripeCustomer,
-  getPortalConfigurationId,
-  getStripe,
-  getTravelerPriceId,
   isBillingConfigured,
 } from "~/server/stripe";
 
@@ -40,30 +37,9 @@ export const billingRouter = createTRPCRouter({
       });
     }
 
-    const origin = appOrigin(ctx.headers);
-    const [customer, price] = await Promise.all([
-      getOrCreateStripeCustomer(user),
-      getTravelerPriceId(),
-    ]);
-
-    const session = await getStripe().checkout.sessions.create({
-      mode: "subscription",
-      customer,
-      client_reference_id: user.id,
-      line_items: [{ price, quantity: 1 }],
-      allow_promotion_codes: true,
-      subscription_data: { metadata: { userId: user.id } },
-      success_url: `${origin}/pricing?checkout=success`,
-      cancel_url: `${origin}/pricing?checkout=canceled`,
-    });
-
-    if (!session.url) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Stripe didn't return a checkout page.",
-      });
-    }
-    return { url: session.url };
+    return {
+      url: await createCheckoutUrl(ctx.db, user, appOrigin(ctx.headers)),
+    };
   }),
 
   /** Opens Stripe's billing portal to change card, see invoices or cancel. */
@@ -71,23 +47,16 @@ export const billingRouter = createTRPCRouter({
     requireBilling();
     const { user } = ctx.session;
 
-    const status = await getBillingStatus(user.id);
-    if (!status.hasBillingAccount) {
+    const customer = await ctx.db.query.subscriptions.findFirst({
+      where: (sub, { eq }) => eq(sub.userId, user.id),
+      columns: { stripeCustomerId: true },
+    });
+    if (!customer) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
         message: "There's no billing account to manage yet.",
       });
     }
-
-    const [customer, configuration] = await Promise.all([
-      getOrCreateStripeCustomer(user),
-      getPortalConfigurationId(),
-    ]);
-    const session = await getStripe().billingPortal.sessions.create({
-      customer,
-      configuration,
-      return_url: `${appOrigin(ctx.headers)}/pricing`,
-    });
-    return { url: session.url };
+    return { url: await createPortalUrl(customer, appOrigin(ctx.headers)) };
   }),
 });

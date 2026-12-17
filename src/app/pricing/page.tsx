@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { SiteHeader } from "~/app/_components/site-header";
 import Link from "next/link";
 
 import { PLANS, type Plan, type PlanId } from "~/lib/plans";
@@ -18,10 +18,7 @@ export const metadata: Metadata = {
   description: "HotelGo plans: Nomad is free, Traveler is $10 a month.",
 };
 
-const inter = Inter({ subsets: ["latin"] });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["700"] });
-
-const heading = `${spaceGrotesk.className} font-bold tracking-[-0.03em]`;
+const heading = "font-heading font-bold tracking-[-0.03em]";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("en-US", {
@@ -62,26 +59,10 @@ export default async function PricingPage({
           : null;
 
   return (
-    <main
-      className={`${inter.className} min-h-screen bg-[#F7F7F4] text-[#121417]`}
-    >
-      <header className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 py-5">
-        <Link href="/" className={`${heading} text-[22px]`}>
-          HotelGo
-        </Link>
-        <Link
-          href={
-            session
-              ? "/api/auth/signout"
-              : "/api/auth/signin?callbackUrl=/pricing"
-          }
-          className="inline-flex h-10 items-center rounded-full border-2 border-[#121417] bg-white px-[18px] text-[15px] font-semibold hover:bg-[#F7F7F4]"
-        >
-          {session ? "Sign out" : "Sign in"}
-        </Link>
-      </header>
+    <>
+      <SiteHeader />
 
-      <section className="mx-auto max-w-[920px] px-6 pt-10 pb-24">
+      <main className="mx-auto max-w-[920px] px-6 pt-10 pb-24">
         <h1 className={`${heading} text-[44px] leading-[1.05] sm:text-[56px]`}>
           Pick your plan
         </h1>
@@ -135,8 +116,8 @@ export default async function PricingPage({
         <p className="mt-8 text-sm text-[#4e545b]">
           Prices in US dollars. Payments are handled by Stripe.
         </p>
-      </section>
-    </main>
+      </main>
+    </>
   );
 }
 
@@ -219,7 +200,11 @@ function PlanCta({
   if (!signedIn || !status) {
     return (
       <Link
-        href="/api/auth/signin?callbackUrl=/pricing"
+        href={
+          planId === "traveler"
+            ? "/signin?callbackUrl=/upgrade"
+            : "/signin?callbackUrl=/watches/new"
+        }
         className={
           planId === "traveler" ? buttonStyles.primary : buttonStyles.secondary
         }
@@ -234,9 +219,9 @@ function PlanCta({
   if (planId === "nomad") {
     if (!onTraveler) {
       return (
-        <button type="button" disabled className={buttonStyles.secondary}>
-          Current plan
-        </button>
+        <Link href="/watches/new" className={buttonStyles.secondary}>
+          Create a watch
+        </Link>
       );
     }
     // Downgrading means canceling Traveler, which happens in Stripe's portal.

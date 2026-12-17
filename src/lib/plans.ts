@@ -44,13 +44,12 @@ export const PLANS: Record<PlanId, Plan> = {
   nomad: {
     id: "nomad",
     name: "Nomad",
-    tagline: "Find the cheapest stay, free.",
+    tagline: "Watch one destination for free.",
     priceUsd: 0,
     features: [
-      "Search and compare hotel prices",
-      "1 price watch on an area at a time",
-      "Your first price-drop alert in full",
-      "Later alerts say how many hotels dropped, not which ones",
+      "1 active area watch at a time",
+      "One full price alert per account, with prices and booking links",
+      "Later alerts show how many hotels match your budget",
     ],
   },
   traveler: {
@@ -59,9 +58,8 @@ export const PLANS: Record<PlanId, Plan> = {
     tagline: "One good price drop can cover the month.",
     priceUsd: 10,
     features: [
-      "Everything in Nomad",
-      "Up to 5 area watches",
-      "Up to 20 watches on specific hotels",
+      "Up to 5 active area watches",
+      "Up to 20 active watches on specific hotels",
       "Every alert in full, with price, booking site and link",
       "Cancel anytime",
     ],

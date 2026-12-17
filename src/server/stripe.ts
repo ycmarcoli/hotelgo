@@ -4,13 +4,15 @@ import { eq } from "drizzle-orm";
 import Stripe from "stripe";
 
 import { env } from "~/env";
+import { applySubscriptionChange } from "~/lib/billing/subscription";
+import { type Db } from "~/lib/db/client";
 import {
   planForStatus,
   TRAVELER_PRICE_LOOKUP_KEY,
   type PlanId,
 } from "~/lib/plans";
 import { db } from "~/server/db";
-import { subscriptions } from "~/server/db/schema";
+import { subscriptions, users } from "~/server/db/schema";
 
 /** Marks the billing portal configuration that `pnpm stripe:setup` creates. */
 export const PORTAL_CONFIG_METADATA_KEY = "hotelgo_portal";
@@ -40,8 +42,9 @@ export function getStripe(): Stripe {
 
 let travelerPriceId: string | undefined;
 
-/** The Traveler price, found by lookup key so the ID never lives in config. */
+/** An explicit Traveler price overrides the lookup key from stripe:setup. */
 export async function getTravelerPriceId(): Promise<string> {
+  if (env.STRIPE_PRICE_TRAVELER) return env.STRIPE_PRICE_TRAVELER;
   if (travelerPriceId) return travelerPriceId;
   const { data } = await getStripe().prices.list({
     lookup_keys: [TRAVELER_PRICE_LOOKUP_KEY],
@@ -82,12 +85,15 @@ export async function getPortalConfigurationId(): Promise<string | undefined> {
  * first time. The idempotency key stops two quick checkout clicks from
  * creating two customers.
  */
-export async function getOrCreateStripeCustomer(user: {
-  id: string;
-  email?: string | null;
-  name?: string | null;
-}): Promise<string> {
-  const existing = await db.query.subscriptions.findFirst({
+export async function getOrCreateStripeCustomer(
+  database: Db,
+  user: {
+    id: string;
+    email?: string | null;
+    name?: string | null;
+  },
+): Promise<string> {
+  const existing = await database.query.subscriptions.findFirst({
     where: eq(subscriptions.userId, user.id),
     columns: { stripeCustomerId: true },
   });
@@ -102,18 +108,26 @@ export async function getOrCreateStripeCustomer(user: {
     { idempotencyKey: `hotelgo-customer-${user.id}` },
   );
 
-  await db
-    .insert(subscriptions)
-    .values({ userId: user.id, stripeCustomerId: customer.id })
-    .onConflictDoNothing({ target: subscriptions.userId });
-
-  // Another request may have inserted the row first; the stored one wins.
-  const row = await db.query.subscriptions.findFirst({
-    where: eq(subscriptions.userId, user.id),
-    columns: { stripeCustomerId: true },
+  return database.transaction(async (tx) => {
+    const [owner] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, user.id))
+      .for("update");
+    if (!owner) throw new Error("Account no longer exists.");
+    await tx
+      .insert(subscriptions)
+      .values({ userId: user.id, stripeCustomerId: customer.id })
+      .onConflictDoNothing({ target: subscriptions.userId });
+    // Another request may have inserted the row first; the stored one wins.
+    const [row] = await tx
+      .select({ stripeCustomerId: subscriptions.stripeCustomerId })
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, user.id));
+    if (!row) throw new Error("Could not save Stripe customer.");
+    await tx.update(users).set(row).where(eq(users.id, user.id));
+    return row.stripeCustomerId;
   });
-  if (!row) throw new Error(`Could not save Stripe customer for ${user.id}`);
-  return row.stripeCustomerId;
 }
 
 const PAID_FIRST: Record<string, number> = {
@@ -143,13 +157,18 @@ export async function syncStripeCustomer(customerId: string) {
     status: "all",
     limit: 10,
   });
-  const sub = pickSubscription(data);
+  const priceId = await getTravelerPriceId();
+  const sub = pickSubscription(
+    data.filter((sub) =>
+      sub.items.data.some((item) => item.price.id === priceId),
+    ),
+  );
 
   const periodEnds = sub?.items.data.map((i) => i.current_period_end) ?? [];
   const values = sub
     ? {
         stripeSubscriptionId: sub.id,
-        stripePriceId: sub.items.data[0]?.price.id ?? null,
+        stripePriceId: priceId,
         status: sub.status,
         currentPeriodEnd: periodEnds.length
           ? new Date(Math.max(...periodEnds) * 1000)
@@ -165,17 +184,10 @@ export async function syncStripeCustomer(customerId: string) {
         cancelAtPeriodEnd: false,
       };
 
-  const updated = await db
-    .update(subscriptions)
-    .set(values)
-    .where(eq(subscriptions.stripeCustomerId, customerId))
-    .returning({ userId: subscriptions.userId });
-
-  if (updated.length === 0) {
-    // Customers are always created by getOrCreateStripeCustomer, so this is a
-    // customer made elsewhere (e.g. by hand in the dashboard). Nothing to do.
-    console.warn(`[stripe] No HotelGo user for customer ${customerId}`);
-  }
+  await applySubscriptionChange(db, {
+    stripeCustomerId: customerId,
+    ...values,
+  });
 }
 
 export async function syncStripeForUser(userId: string) {
@@ -211,8 +223,6 @@ export async function getBillingStatus(userId: string): Promise<BillingStatus> {
 /** Base URL for Stripe redirects: APP_URL, else this request's origin. */
 export function appOrigin(headers: Headers): string {
   if (env.APP_URL) return env.APP_URL.replace(/\/$/, "");
-  const origin = headers.get("origin");
-  if (origin) return origin;
   const host = headers.get("x-forwarded-host") ?? headers.get("host");
   const proto = headers.get("x-forwarded-proto") ?? "http";
   if (!host) throw new Error("Cannot work out the app URL; set APP_URL.");

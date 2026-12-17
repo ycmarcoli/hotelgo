@@ -1,6 +1,7 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { type DefaultSession, type NextAuthConfig } from "next-auth";
 import DiscordProvider from "next-auth/providers/discord";
+import Resend from "next-auth/providers/resend";
 import GoogleProvider from "next-auth/providers/google";
 
 import { env } from "~/env";
@@ -12,34 +13,21 @@ import {
   verificationTokens,
 } from "~/server/db/schema";
 
-/**
- * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
- * object and keep type safety.
- *
- * @see https://next-auth.js.org/getting-started/typescript#module-augmentation
- */
 declare module "next-auth" {
   interface Session extends DefaultSession {
     user: {
       id: string;
-      // ...other properties
-      // role: UserRole;
     } & DefaultSession["user"];
   }
-
-  // interface User {
-  //   // ...other properties
-  //   // role: UserRole;
-  // }
 }
 
-/**
- * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
- *
- * @see https://next-auth.js.org/configuration/options
- */
 export const authConfig = {
+  pages: { signIn: "/signin", verifyRequest: "/signin?sent=1" },
+  session: { strategy: "database" },
   providers: [
+    ...(env.AUTH_RESEND_KEY && env.EMAIL_FROM
+      ? [Resend({ apiKey: env.AUTH_RESEND_KEY, from: env.EMAIL_FROM })]
+      : []),
     ...(env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET
       ? [
           GoogleProvider({
@@ -65,10 +53,12 @@ export const authConfig = {
   }),
   callbacks: {
     session: ({ session, user }) => ({
-      ...session,
+      expires: session.expires,
       user: {
-        ...session.user,
         id: user.id,
+        name: user.name,
+        image: user.image,
+        email: user.email,
       },
     }),
   },
