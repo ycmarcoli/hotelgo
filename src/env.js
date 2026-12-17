@@ -25,6 +25,8 @@ export const env = createEnv({
     // Public base URL for Stripe redirects, e.g. https://hotelgo.com. Falls
     // back to the request's own origin when unset.
     APP_URL: z.string().url().optional(),
+    // Optional so the app still boots without it; hotel search errors clearly instead.
+    SERPAPI_API_KEY: z.string().optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -53,6 +55,7 @@ export const env = createEnv({
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     APP_URL: process.env.APP_URL,
+    SERPAPI_API_KEY: process.env.SERPAPI_API_KEY,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**
