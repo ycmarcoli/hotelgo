@@ -46,7 +46,7 @@ export function deliver(
         alerts: [],
       };
       group.alerts.push({
-        id: alert.id,
+        id: watch.kind === "area" ? alert.id : undefined,
         isTeaser: alert.isTeaser && user.plan === "nomad",
         name: hotel.name,
         price: alert.price,

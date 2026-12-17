@@ -48,11 +48,13 @@ export async function parseQueryAction(text: string, timezone: string) {
       error: "Enter a trip description of up to 400 characters.",
     };
   let zone = user.timezone;
-  if (typeof timezone === "string") {
+  if (user.timezone === "UTC" && typeof timezone === "string") {
     try {
-      zone = new Intl.DateTimeFormat("en-US", {
+      const detected = new Intl.DateTimeFormat("en-US", {
         timeZone: timezone,
       }).resolvedOptions().timeZone;
+      if (Intl.supportedValuesOf("timeZone").includes(detected))
+        zone = detected;
     } catch {
       // Unsupported browser timezone. Use the account's saved timezone.
     }

@@ -1,4 +1,4 @@
-import { and, eq, gte, count, sql } from "drizzle-orm";
+import { and, eq, gte, lte, count, sql } from "drizzle-orm";
 import type { Db } from "~/lib/db/client";
 import { serpapiCalls as calls } from "~/server/db/schema";
 import type { SerpClient } from "~/lib/serpapi/client";
@@ -59,6 +59,7 @@ export async function getQuotaState(
         eq(calls.success, true),
         eq(calls.cached, false),
         gte(calls.calledAt, start),
+        lte(calls.calledAt, now),
       ),
     );
   return {

@@ -82,6 +82,18 @@ test("priority, expiry and intervals", async () => {
   expect(await endExpiredWatches(db, stay.checkIn)).toBe(5);
   expect(await selectDueChecks(db, now)).toHaveLength(0);
 });
+test("expiry uses the local check-in day and overdue travelers are reported even at zero quota", async () => {
+  await add("a", "traveler");
+  await db
+    .update(users)
+    .set({ timezone: "America/Vancouver" })
+    .where(eq(users.id, "a"));
+  await db.update(watches).set({ createdAt: now }).where(eq(watches.id, "a"));
+  getAccount.mockResolvedValue({ searchesLeft: 0, resetAt: null });
+  expect((await run(new Date("2027-01-20T04:00Z"))).overdueTraveler).toBe(1);
+  expect((await run(new Date("2027-01-20T08:00Z"))).overdueTraveler).toBe(0);
+  expect((await db.select().from(watches))[0]?.status).toBe("ended");
+});
 test("identical searches run once across users and persist property and source history", async () => {
   await add("a", "traveler");
   await add("b", "traveler");

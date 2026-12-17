@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, lte, or } from "drizzle-orm";
 
 import { type Db } from "~/lib/db/client";
 import { todayInZone } from "~/lib/filter/schema";
@@ -33,7 +33,7 @@ export async function resumePausedWatches(
     .where(
       and(
         eq(watches.userId, userId),
-        gte(watches.checkIn, today),
+        gt(watches.checkIn, today),
         or(
           eq(watches.status, "active"),
           and(
@@ -106,7 +106,7 @@ export async function applySubscriptionChange(
         and(
           eq(watches.userId, user.id),
           eq(watches.status, "active"),
-          lt(watches.checkIn, date),
+          lte(watches.checkIn, date),
         ),
       );
     if (plan === "traveler") await resumePausedWatches(tx, user.id, date);

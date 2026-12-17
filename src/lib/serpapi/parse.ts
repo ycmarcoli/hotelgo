@@ -114,7 +114,8 @@ function offer(raw: unknown, fallback: string | null): HotelOffer | null {
         : null),
     sources,
     bestSource: best?.source ?? null,
-    link: best?.link ?? p.link ?? fallback ?? googleHotel,
+    // An area property's website may not sell the quoted rate.
+    link: best?.link ?? fallback ?? (best ? p.link : null) ?? googleHotel,
   };
 }
 

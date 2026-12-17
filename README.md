@@ -1,67 +1,55 @@
-# Create T3 App
+# HotelGo
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+HotelGo watches hotel prices for a trip and sends a single email with new matches from each check. The Next.js website and the local Node worker share Postgres. Both must point to the same database and use the same `AUTH_SECRET`.
 
-## Google sign-in
+## Local setup
 
-1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure the app's branding and audience, then create an OAuth client of type **Web application**.
-2. Add `http://localhost:3000/api/auth/callback/google` under **Authorized redirect URIs**. Use the same host and port when opening the app. Register a separate HTTPS callback for your deployed domain.
-3. Put the client ID and client secret in the gitignored `.env` file as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. Keep `AUTH_SECRET` set to a separate random value. Never commit these values.
-4. Set `DATABASE_URL` to the development PostgreSQL database. For a new empty database, run `pnpm db:push` once to create the Drizzle tables. Auth.js uses the server's database connection for users, accounts and sessions.
-5. Restart `pnpm dev`, open [localhost](http://localhost:3000), and choose **Sign in with Google**. After returning to the homepage, check that your name appears and try **Sign out**.
+Use Node 22.24 or later in the Node 22 series, pnpm 10.12.1 and a development Postgres database. The repository uses pnpm for dependencies.
 
-The homepage shows each provider only when both of its credentials are set. Discord remains optional. See the [Auth.js Google provider guide](https://authjs.dev/getting-started/providers/google) and [Google's OAuth web application guide](https://developers.google.com/identity/protocols/oauth2/web-server).
+1. Run `pnpm install --frozen-lockfile`. Copy `.env.example` to `.env` only if you do not already have one.
+2. Set the variables below. Use a direct or session-pooled connection for migrations and an application role that can access the tables with row-level security enabled. The schema assumes the trusted server connects as the table owner. Never expose the connection string to the browser.
+3. Review the SQL in `drizzle/` and run `pnpm db:migrate` against the development database. The first migration supports the existing HotelGo tables created by Drizzle push. The second adds watch tables and copies subscription status and plan into accounts. Existing user email addresses must be unique. Resolve any duplicates before migrating. Use migrations going forward.
+4. Start the website with `pnpm dev` and open [HotelGo](http://localhost:3000). Run `npm run worker -- --once` in a second terminal for one check, or `npm run worker` to check at startup and the top of each hour. The worker uses real search credits and sends real emails when configured.
+5. For deployment, migrate the target database and set both public URLs to the site's HTTPS origin. Use `pnpm build` and `pnpm start` for a production build. Run a single separate worker on an always-on machine. If it sleeps, checks resume when it wakes or restarts.
 
-## What's next? How do I make an app with this?
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection for Drizzle, the website and the worker. The app never selects `DATABASE_URL_PROD` automatically. |
+| `AUTH_SECRET` | Long random secret for Auth.js and signed unsubscribe links. Rotating it invalidates existing links. |
+| `AUTH_URL`, `APP_URL` | Set both to the exact origin, e.g. `http://localhost:3000`. Auth.js uses the first for callbacks and host validation. Email and checkout links use the second. |
+| `AUTH_RESEND_KEY`, `EMAIL_FROM` | Resend API key and verified sender, e.g. `HotelGo <alerts@your-domain.example>`. Verify the sending domain and its DNS records with Resend. Enables email-link sign-in and worker delivery. |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Optional Google sign-in. Register `http://localhost:3000/api/auth/callback/google` and your deployed callback in Google Auth Platform. Discord uses the corresponding Discord keys and `/api/auth/callback/discord`. |
+| `ANTHROPIC_API_KEY` | Enables Claude-assisted search. Without it the review page retains the request and offers manual entry. |
+| `SERPAPI_API_KEY` | Required for hotel lookup and worker checks. Area creation never runs a price search. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_TRAVELER` | Checkout, webhook signing and optional explicit Traveler price. |
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+## Watches and alerts
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+Describe a trip on the homepage or use **Fill in manually**. Review the destination, exact dates, guests, filters and maximum nightly price in USD. A watch covers one room for up to 30 nights. Unsupported requests appear in the review form. The hotel picker searches only when submitted and only offers properties with a provider token. If the result contains generic text only, try a more specific address or select a hotel from an area alert.
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+| Plan | Active limits | Full alerts | Target check interval |
+| --- | --- | --- | --- |
+| Nomad, free | 1 area | First matching batch per account, then counts only | 24 hours before the first alert, then 48 hours |
+| Traveler, $10/month | 5 areas and 20 hotels | Every batch, including access to earlier teasers | 12 hours |
 
-## Learn More
+Prices use the after-tax nightly rate, with the provider's lowest field as a fallback. Some area results omit the booking site. In that case HotelGo links to Google Hotels. Free-cancellation watches require a confirmed cancellable rate. A repeat alert needs another drop of at least 5% from the last alerted price for that watch and hotel. Every priced result goes into history. Deleting a watch removes its alerts and detaches its price history.
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+The worker prioritizes Traveler, then Nomad accounts awaiting their first full alert, then teaser-only watches. It spreads the available searches over the billing period with 10 credits reserved for lookups, a 250-search monthly fallback and a 50-search hourly cap. Identical requests share a one-hour cache. Empty results and provider failures leave the watch due. Inspect the worker's JSON report for usage, failures and overdue Traveler checks. Check the provider account if Traveler checks fall more than 24 hours behind schedule.
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
-
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
-
-## How do I deploy this?
-
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+Each check stores its alert state and email batch in one transaction per user. The worker retries unsent batches with the original Resend idempotency key. Per-watch unsubscribe pauses checks after confirmation. Global unsubscribe disables email while keeping dashboard alerts. Booked watches stop immediately. Watches end on check-in day in the account time zone.
 
 ## Stripe billing
 
-HotelGo has two plans: **Nomad** (free, the default) and **Traveler** ($10/month). Plans are defined in `src/lib/plans.ts`. A user is on Traveler while their Stripe subscription is `active`, `trialing` or `past_due` (Stripe is retrying a failed payment); otherwise they're on Nomad.
+1. Use Stripe test keys locally. Run `pnpm stripe:setup` to create the $10 monthly price and portal settings. You can also set `STRIPE_PRICE_TRAVELER` to an existing price ID. Otherwise the app uses the `hotelgo_traveler_monthly` lookup key.
+2. Run `stripe listen --forward-to localhost:3000/api/stripe/webhook`. Put the signing secret in `STRIPE_WEBHOOK_SECRET` and restart the website.
+3. At [/upgrade](http://localhost:3000/upgrade), use Stripe test card `4242 4242 4242 4242` with a future expiry and any CVC. Verify that **Watch this hotel** on an area alert copies its dates, guests and budget without another lookup.
+4. Use **Manage billing** in [/account](http://localhost:3000/account) to cancel. Active, trialing and past-due subscriptions retain Traveler access. When the paid period ends, HotelGo keeps the newest area watch active and pauses the excess. Upgrading resumes future plan-paused watches within the limits. Unsubscribed watches stay paused.
 
-How it fits together:
+For production configure a separate live product, portal and signed webhook at `/api/stripe/webhook`. The setup script supports `--live --webhook-url=https://your-domain/api/stripe/webhook`. The webhook fetches the current subscription for the configured Traveler price before updating the plan.
 
-- `/pricing` shows both plans. **Upgrade** opens Stripe Checkout; **Manage billing** / **Switch to Nomad** opens Stripe's billing portal (change card, invoices, cancel at period end).
-- `POST /api/stripe/webhook` receives Stripe events. Each event only says which customer changed; the app then re-reads that customer's subscription from Stripe (`syncStripeCustomer` in `src/server/stripe.ts`) and saves it in the `hotelgo_subscription` table, so late, repeated or out-of-order events can't leave the wrong plan. The pricing page also syncs right after checkout, so users don't wait on the webhook.
-- Use `getBillingStatus(userId)` on the server, or `api.billing.status` in tRPC, to check a user's plan before showing Traveler-only features.
+## Verification
 
-### Local setup (test mode)
-
-1. Copy your **test-mode** secret key from the [Stripe dashboard](https://dashboard.stripe.com/test/apikeys) into `.env` as `STRIPE_SECRET_KEY`.
-2. Create the billing table: `pnpm db:push`.
-3. Create the Traveler product, its $10/month price and the billing portal settings: `pnpm stripe:setup`. Running it again only creates what's missing.
-4. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then forward webhooks:
-   `stripe listen --forward-to localhost:3000/api/stripe/webhook`
-   Put the `whsec_...` it prints in `.env` as `STRIPE_WEBHOOK_SECRET`, and restart `pnpm dev`.
-5. Sign in, open [localhost:3000/pricing](http://localhost:3000/pricing), and upgrade using the test card `4242 4242 4242 4242` with any future date and any CVC. The page should show **Your plan** on Traveler. Then use **Manage billing** to cancel, and check that the card shows the end date.
-
-### Production
-
-1. Set `STRIPE_SECRET_KEY` (live key) and `APP_URL` (e.g. `https://your-domain`) on your host.
-2. Run `pnpm stripe:setup --live --webhook-url=https://your-domain/api/stripe/webhook`. It creates the live price, the portal settings and the webhook endpoint, and prints the endpoint's signing secret once.
-3. Set that secret as `STRIPE_WEBHOOK_SECRET` on the host and redeploy.
-
-Without `STRIPE_SECRET_KEY` the app still runs, and the pricing page shows that billing isn't set up.
+- `pnpm test`, `pnpm typecheck`, `pnpm exec eslint src tests scripts vitest.config.ts` and `pnpm build` cover the application and worker. Database tests use disposable PGlite databases with the same SQL migrations. The integration test replays trimmed provider responses. No actual email or Stripe transaction is needed.
+- The five Claude tests run only if `ANTHROPIC_API_KEY` is exported into the test process. These tests make billable requests.
+- `node --env-file=.env --import tsx scripts/verify-serpapi.ts` makes up to four live searches plus account requests. It replaces the trimmed fixtures. Review dates and expected sample results before repeating. Findings and remaining provider uncertainties are in [the design](docs/superpowers/specs/2026-12-16-hotelgo-price-alerts-design.md#live-sample-on-2026-12-16).
+- For a live smoke test, sign in using a test inbox, create a future area watch with a realistic budget, run the worker once, and compare the dashboard and grouped email. Check a second run for duplicates. Confirm the per-watch unsubscribe link and check that the dashboard shows the watch as paused.

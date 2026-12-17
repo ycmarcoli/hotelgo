@@ -96,7 +96,9 @@ export function renderAlertEmail({
     line(g.label + " " + priceLabel);
     const hidden = g.alerts.filter((a) => a.isTeaser).length;
     if (hidden) {
-      const [place, , budget] = g.label.split(" · ");
+      const parts = g.label.split(" · ");
+      const place = parts.slice(0, -2).join(" · ");
+      const budget = parts.at(-1);
       line(
         hidden +
           " more hotel" +

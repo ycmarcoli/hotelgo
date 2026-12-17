@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, lte } from "drizzle-orm";
 import type { Db } from "~/lib/db/client";
 import { validateWatchFilter, type WatchFilter } from "~/lib/filter/schema";
 import { canCreateWatch } from "~/lib/plans";
@@ -26,6 +26,8 @@ export async function createWatch(
   today: string,
 ): Promise<CreateResult> {
   const errors = validateWatchFilter(filter, today);
+  if (filter.check_in === today)
+    errors.push("Watches end on check-in day. Choose a future check-in date.");
   if (errors.length) return { ok: false, errors };
   return db.transaction(async (tx) => {
     // Serialize slot allocation with other saves and subscription changes.
@@ -35,6 +37,17 @@ export async function createWatch(
       .where(eq(users.id, user.id))
       .for("update");
     if (!owner) return { ok: false, errors: ["Please sign in again."] };
+    // Free expired slots even when the local worker is asleep.
+    await tx
+      .update(watches)
+      .set({ status: "ended" })
+      .where(
+        and(
+          eq(watches.userId, user.id),
+          eq(watches.status, "active"),
+          lte(watches.checkIn, today),
+        ),
+      );
     const active = await tx
       .select({ kind: watches.kind })
       .from(watches)
