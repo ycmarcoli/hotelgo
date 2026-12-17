@@ -52,6 +52,37 @@ export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),
 }));
 
+/**
+ * Stripe billing state, one row per user who has ever opened checkout.
+ *
+ * Users with no row, or with a subscription that isn't active, are on the free
+ * Nomad plan. Stripe is the source of truth: this row is overwritten from
+ * Stripe's latest data on every webhook (see `syncStripeCustomer`).
+ */
+export const subscriptions = createTable(
+  "subscription",
+  (d) => ({
+    userId: d
+      .varchar({ length: 255 })
+      .notNull()
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    stripeCustomerId: d.varchar({ length: 255 }).notNull().unique(),
+    stripeSubscriptionId: d.varchar({ length: 255 }).unique(),
+    stripePriceId: d.varchar({ length: 255 }),
+    // Stripe subscription status: active, trialing, past_due, canceled, ...
+    status: d.varchar({ length: 32 }),
+    currentPeriodEnd: d.timestamp({ mode: "date", withTimezone: true }),
+    cancelAtPeriodEnd: d.boolean().notNull().default(false),
+    updatedAt: d
+      .timestamp({ withTimezone: true })
+      .$defaultFn(() => /* @__PURE__ */ new Date())
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }),
+  (t) => [index("subscription_status_idx").on(t.status)],
+).enableRLS();
+
 export const accounts = createTable(
   "account",
   (d) => ({

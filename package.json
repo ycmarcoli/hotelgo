@@ -17,6 +17,7 @@
     "lint:fix": "next lint --fix",
     "preview": "next build && next start",
     "start": "next start",
+    "stripe:setup": "node --env-file=.env scripts/stripe-setup.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -42,6 +43,7 @@
     "server-only": "^0.0.1",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",
+    "stripe": "^23.3.0",
     "superjson": "^2.2.1",
     "tw-animate-css": "^1.5.0",
     "zod": "^3.24.2"
