@@ -20,21 +20,36 @@ export type Plan = {
 /** Keep in sync with `TRAVELER_LOOKUP_KEY` in scripts/stripe-setup.ts. */
 export const TRAVELER_PRICE_LOOKUP_KEY = "hotelgo_traveler_monthly";
 
-// TODO: replace the feature lists with what each plan actually includes.
+/**
+ * What each plan includes, from section 2 of
+ * docs/superpowers/specs/2026-12-16-hotelgo-price-alerts-design.md.
+ * Keep the numbers in sync with the watch limits the app enforces.
+ */
 export const PLANS: Record<PlanId, Plan> = {
   nomad: {
     id: "nomad",
     name: "Nomad",
     tagline: "Find the cheapest stay, free.",
     priceUsd: 0,
-    features: ["Search and compare hotel prices", "Free forever"],
+    features: [
+      "Search and compare hotel prices",
+      "1 price watch on an area at a time",
+      "Your first price-drop alert in full",
+      "Later alerts say how many hotels dropped, not which ones",
+    ],
   },
   traveler: {
     id: "traveler",
     name: "Traveler",
-    tagline: "For people who travel often.",
+    tagline: "One good price drop can cover the month.",
     priceUsd: 10,
-    features: ["Everything in Nomad", "Cancel anytime"],
+    features: [
+      "Everything in Nomad",
+      "Up to 5 area watches",
+      "Up to 20 watches on specific hotels",
+      "Every alert in full, with price, booking site and link",
+      "Cancel anytime",
+    ],
   },
 };
 
