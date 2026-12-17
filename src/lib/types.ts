@@ -2,7 +2,6 @@ export type Plan = "nomad" | "traveler";
 export type WatchKind = "area" | "hotel";
 export type WatchStatus = "active" | "ended" | "booked" | "paused";
 
-// src/lib/types.ts — shapes other tasks rely on
 export type HotelOffer = {
   propertyToken: string;
   name: string;
