@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotelGo: hotels in Lisbon, 15 to 18 Jan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F0; --surface:#FFFFFF; --ink:#18222D; --ink-2:#2A3644; --muted:#56626D; --faint:#87929B;
+  --line:#D7DDE0; --line-soft:#E9EDEF;
+  --deal:#0A7A53; --deal-soft:#E1F1E9;
+  --focus:#2B5BD7;
+  --water:#C7D9E3; --land:#E6E9E2; --park:#D2DEC9; --road:#FFFFFF;
+  --r-s:6px; --r-m:10px;
+  --header-h:140px;
+  font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.45; color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar,.filters{max-width:1480px;margin:0 auto;padding-left:24px;padding-right:24px}
+.bar{display:flex;align-items:flex-end;gap:28px;padding-top:14px;padding-bottom:12px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-0.03em;color:var(--ink);text-decoration:none;padding-bottom:8px}
+.search{flex:1;display:grid;grid-template-columns:minmax(170px,1.6fr) minmax(140px,1fr) minmax(140px,1fr) minmax(130px,1fr) auto;gap:8px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:500;color:var(--muted);min-width:0}
+.field input,.field select{height:40px;padding:0 12px;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r-s);min-width:0;width:100%}
+.field input:hover,.field select:hover{border-color:#B5BFC6}
+.field.invalid input{border-color:#B3261E}
+.err{grid-column:1/-1;margin:0;font-size:13px;color:#B3261E}
+
+.btn{height:40px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;border-radius:var(--r-s);border:1px solid transparent;cursor:pointer;transition:transform 120ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--ink-2)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;padding-bottom:10px;border-top:1px solid var(--line-soft)}
+.chip{height:34px;padding:0 14px;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
+.chip:hover{border-color:#9AA6AF}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.inline-select{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.inline-select select{height:34px;padding:0 10px;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r-s)}
+.spacer{flex:1}
+.seg{display:inline-flex;padding:3px;background:var(--bg);border-radius:8px}
+.seg button{height:28px;padding:0 12px;font-size:13.5px;font-weight:500;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(24,34,45,.12)}
+
+/* Layout */
+.layout{max-width:1480px;margin:0 auto;padding:20px 24px 96px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,40%);gap:24px}
+.summary{margin:0 0 14px}
+.summary h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.2}
+.summary p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.summary .proto-note{margin-top:10px;padding:8px 12px;font-size:13.5px;color:#6A4B00;background:#FFF4D6;border-radius:var(--r-s)}
+
+/* Result rows */
+.row{display:grid;grid-template-columns:minmax(0,1fr) 272px;column-gap:24px;margin-bottom:10px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m)}
+.row.hl{border-color:#8C99A3}
+.row.flash{box-shadow:0 0 0 2px var(--ink)}
+.info{min-width:0}
+.flag{display:inline-block;margin:0 0 8px;padding:2px 8px;font-size:12.5px;font-weight:600;color:var(--deal);background:var(--deal-soft);border-radius:4px}
+.name{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.01em;line-height:1.25;overflow-wrap:anywhere}
+.where{margin:4px 0 0;color:var(--muted)}
+.rating{margin:12px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px}
+.score{flex-shrink:0;padding:2px 7px;font-weight:700;font-size:13px;color:#fff;background:var(--ink);border-radius:5px}
+.rating .faint{color:var(--faint)}
+.perks{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.perks li{display:flex;align-items:center;gap:6px}
+.perks .yes{color:var(--deal);font-weight:500}
+.perks .no{color:var(--muted)}
+.perks svg{flex-shrink:0}
+
+.price{display:flex;flex-direction:column;align-items:flex-end;text-align:right;padding-left:24px;border-left:1px solid var(--line-soft);min-width:0}
+.amount{margin:0;font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1}
+.unit{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.source{margin:2px 0 0;font-size:13px;font-weight:500}
+.spread{width:100%;margin-top:14px}
+.track{position:relative;height:14px}
+.track::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--line-soft);border-radius:1px}
+.dot{position:absolute;top:3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#A9B3BA}
+.dot.best{top:1px;width:12px;height:12px;margin-left:-6px;background:var(--deal);box-shadow:0 0 0 2px #fff}
+.spread-note{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.spread-note strong{color:var(--deal);font-weight:600}
+.actions{width:100%;display:flex;gap:8px;margin-top:14px}
+.actions .btn{flex:1;padding:0 10px}
+
+.compare{grid-column:1/-1;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);overflow-x:auto}
+.compare table{width:100%;border-collapse:collapse;font-size:14px}
+.compare th,.compare td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+.compare th:first-child{text-align:left}
+.compare thead th{font-size:13px;font-weight:600;color:var(--muted);white-space:normal;vertical-align:bottom}
+.compare tbody th{font-weight:500}
+.compare td.best{color:var(--deal);font-weight:700;background:var(--deal-soft)}
+.compare td.out{color:var(--faint)}
+.compare .note{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+
+.empty{padding:40px 24px;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r-m)}
+.empty h2{margin:0;font-size:18px}
+.empty p{margin:6px auto 16px;max-width:46ch;color:var(--muted)}
+
+/* Map */
+.mapcol{position:sticky;top:calc(var(--header-h) + 20px);align-self:start}
+.mapframe{position:relative;overflow:hidden;background:var(--land);border:1px solid var(--line);border-radius:var(--r-m)}
+#map{display:block;width:100%;height:auto}
+.area-label{font-size:14px;font-weight:500;fill:#8A949B}
+.river-label{font-size:16px;font-weight:500;fill:#7493A5}
+.lm-label{font-size:13px;font-weight:600;fill:var(--ink)}
+.pin{cursor:pointer}
+.pin rect{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.pin path{fill:var(--ink)}
+.pin text{font-size:16px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
+.pin.cheapest rect{stroke:var(--deal);stroke-width:3}
+.pin.cheapest path{fill:var(--deal)}
+.pin.active rect,.pin:hover rect{fill:var(--ink);stroke:var(--ink)}
+.pin.active text,.pin:hover text{fill:#fff}
+.pin:focus{outline:none}
+.pin:focus-visible rect{stroke:var(--focus);stroke-width:4}
+.maphint{margin:10px 2px 0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.legend{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:6px;border:3px solid var(--deal);background:#fff}
+.mapclose{display:none}
+.mapbtn{display:none}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;padding:10px 16px;font-size:14px;color:#fff;background:var(--ink);border-radius:8px;box-shadow:0 6px 24px rgba(24,34,45,.2);opacity:0;pointer-events:none;transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
+.toast.show{opacity:1}
+
+/* Narrow screens */
+@media (max-width:1100px){
+  .search{grid-template-columns:1fr 1fr;}
+  .search .field:first-child{grid-column:1/-1}
+  .search .btn{grid-column:1/-1}
+}
+@media (max-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .mapcol{display:none}
+  body.map-open .mapcol{display:block;position:fixed;inset:0;z-index:40;padding:16px;background:var(--bg);overflow:auto}
+  body.map-open .mapclose{display:inline-flex;margin-bottom:12px}
+  .mapbtn{display:inline-flex;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:35;box-shadow:0 6px 20px rgba(24,34,45,.25)}
+  .mapbtn:active{transform:translateX(-50%) scale(.97)}
+}
+@media (max-width:720px){
+  .top{position:static}
+  .bar{flex-direction:column;align-items:stretch;gap:10px}
+  .brand{padding-bottom:0}
+  .filters{gap:6px}
+  .spacer{display:none}
+  .row{grid-template-columns:minmax(0,1fr);row-gap:16px;padding:16px}
+  .price{align-items:flex-start;text-align:left;padding:16px 0 0;border-left:0;border-top:1px solid var(--line-soft)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="bar">
+    <a class="brand" href="index.html">HotelGo</a>
+    <form class="search" id="search" novalidate>
+      <label class="field"><span>Where</span><input id="where" value="Lisbon, Portugal" autocomplete="off"></label>
+      <label class="field" id="inField"><span>Check in</span><input id="checkin" type="date" value="2027-01-15"></label>
+      <label class="field" id="outField"><span>Check out</span><input id="checkout" type="date" value="2027-01-18"></label>
+      <label class="field"><span>Guests</span>
+        <select id="guests">
+          <option value="1 adult">1 adult</option>
+          <option value="2 adults" selected>2 adults</option>
+          <option value="2 adults and 1 child">2 adults, 1 child</option>
+          <option value="3 adults">3 adults</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Update prices</button>
+      <p class="err" id="dateErr" hidden>Check out has to be at least one night after check in.</p>
+    </form>
+  </div>
+  <div class="filters" role="group" aria-label="Filters">
+    <button class="chip" type="button" data-filter="budget" aria-pressed="false">Under €150 a night</button>
+    <button class="chip" type="button" data-filter="rated" aria-pressed="false">Rated 8.5+</button>
+    <button class="chip" type="button" data-filter="cancel" aria-pressed="false">Free cancellation</button>
+    <button class="chip" type="button" data-filter="breakfast" aria-pressed="false">Breakfast included</button>
+    <label class="inline-select"><span class="sr">Neighborhood</span>
+      <select id="area"><option value="all">All neighborhoods</option></select>
+    </label>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Show prices as">
+      <button type="button" data-mode="total" aria-pressed="true">Total stay</button>
+      <button type="button" data-mode="night" aria-pressed="false">Per night</button>
+    </div>
+    <label class="inline-select">Sort by
+      <select id="sort">
+        <option value="price">Lowest price</option>
+        <option value="value">Best value</option>
+        <option value="rating">Highest rated</option>
+        <option value="distance">Closest to center</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main class="layout">
+  <section aria-labelledby="resultsTitle">
+    <div class="summary">
+      <h1 id="resultsTitle">Hotels in Lisbon</h1>
+      <p id="resultsSub"></p>
+      <p class="proto-note" id="protoNote" hidden></p>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <aside class="mapcol" aria-label="Map">
+    <button class="btn btn-ghost mapclose" type="button" id="mapClose">Back to list</button>
+    <div class="mapframe">
+      <svg id="map" viewBox="30 230 790 490" role="group" aria-label="Map of Lisbon showing the lowest price at each hotel">
+        <rect x="0" y="0" width="1000" height="800" fill="var(--land)"/>
+        <ellipse cx="440" cy="300" rx="36" ry="80" fill="var(--park)"/>
+        <circle cx="300" cy="530" r="32" fill="var(--park)"/>
+        <ellipse cx="190" cy="470" rx="90" ry="55" fill="var(--park)"/>
+        <path d="M0 700 C160 668 330 690 470 668 C600 648 720 610 860 560 C920 540 960 528 1000 520 L1000 800 L0 800Z" fill="var(--water)"/>
+        <g fill="none" stroke="var(--road)" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke-width="8">
+            <path d="M0 682 C160 652 330 672 470 650 C600 630 720 594 860 545 L1000 505"/>
+            <path d="M510 585 L478 440 L452 380"/>
+            <path d="M452 380 L528 300 L560 170 L590 40"/>
+            <path d="M452 380 L360 300 L240 220 L120 160"/>
+            <path d="M510 585 L570 510 L650 455 L780 410 L900 380"/>
+            <path d="M510 585 L430 545 L360 570 L290 610 L180 640"/>
+          </g>
+          <g stroke-width="4">
+            <path d="M528 300 L700 300 L880 255"/>
+            <path d="M400 470 L360 380 L300 300"/>
+            <path d="M478 440 L560 420 L650 455"/>
+            <path d="M430 545 L400 470 L478 440"/>
+            <path d="M650 455 L680 560 L640 610"/>
+            <path d="M300 300 L280 450 L290 610"/>
+            <path d="M560 170 L760 200 L900 160"/>
+          </g>
+        </g>
+        <g aria-hidden="true">
+          <text class="area-label" x="70" y="672">Belém</text>
+          <text class="area-label" x="250" y="660">Santos</text>
+          <text class="area-label" x="330" y="550">Bairro Alto</text>
+          <text class="area-label" x="290" y="492">Príncipe Real</text>
+          <text class="area-label" x="470" y="606">Chiado</text>
+          <text class="area-label" x="548" y="608">Baixa</text>
+          <text class="area-label" x="660" y="628">Alfama</text>
+          <text class="area-label" x="680" y="470">Graça</text>
+          <text class="area-label" x="488" y="440">Avenida</text>
+          <text class="area-label" x="570" y="270">Saldanha</text>
+          <text class="river-label" x="660" y="700">Rio Tejo</text>
+        </g>
+        <g aria-hidden="true" transform="translate(520 628)">
+          <rect x="-9" y="-9" width="18" height="18" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+          <text class="lm-label" x="16" y="30">Praça do Comércio</text>
+        </g>
+        <g id="pins"></g>
+      </svg>
+    </div>
+    <p class="maphint"><span class="legend"><i></i>Lowest price in these results</span><span>Hover a hotel to find it here. Select a pin to jump to the hotel.</span></p>
+  </aside>
+</main>
+
+<button class="btn btn-primary mapbtn" type="button" id="mapOpen">Show map</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const PROVIDERS = ['Hotel website','Booking.com','Expedia','Hotels.com','Agoda','Trip.com','Priceline'];
+  const LANDMARK = { x: 520, y: 628 };
+  const KM_PER_UNIT = 0.011;
+  const TAX = 1.1;
+  const BUDGET_PER_NIGHT = 150;
+
+  const HOTELS = [
+    {id:1, name:'Casa do Largo', area:'Chiado', x:462, y:572, stars:4, rating:9.1, reviews:1284, base:138, cancel:true, breakfast:true, rooms:[['Double room',1],['Superior double with balcony',1.3]]},
+    {id:2, name:'Hotel Miradouro Alfama', area:'Alfama', x:642, y:598, stars:3, rating:8.6, reviews:2031, base:96, cancel:true, breakfast:false, rooms:[['Double room',1],['Twin room',.98],['Double with river view',1.35]]},
+    {id:3, name:'The Tagus Wharf Rooms', area:'Cais do Sodré', x:425, y:630, stars:3, rating:8.2, reviews:746, base:104, cancel:false, breakfast:true, rooms:[['Double room',1],['Twin room',1]]},
+    {id:4, name:'Palácio Real Boutique Residences & Spa by the Gardens of Príncipe Real', area:'Príncipe Real', x:385, y:462, stars:5, rating:9.4, reviews:318, base:286, cancel:true, breakfast:true, rooms:[['Deluxe double',1],['Garden suite',1.62]]},
+    {id:5, name:'Baixa Guesthouse 1755', area:'Baixa', x:535, y:592, stars:2, rating:7.9, reviews:3412, base:71, cancel:true, breakfast:false, rooms:[['Double room',1],['Double, shared bathroom',.78]]},
+    {id:6, name:'Avenida Grand', area:'Avenida da Liberdade', x:466, y:405, stars:5, rating:8.9, reviews:5620, base:224, cancel:true, breakfast:true, rooms:[['Classic double',1],['Executive double',1.28],['Junior suite',1.75]]},
+    {id:7, name:"Jo's Rooms", area:'Graça', x:615, y:500, stars:2, rating:null, reviews:0, base:64, cancel:false, breakfast:false, rooms:[['Double room',1]]},
+    {id:8, name:'Hotel Santos Design', area:'Santos', x:335, y:612, stars:4, rating:8.7, reviews:1102, base:129, cancel:true, breakfast:false, rooms:[['Double room',1],['Twin room',1],['Loft double',1.4]]},
+    {id:9, name:'Saldanha Business Suites', area:'Saldanha', x:530, y:290, stars:4, rating:8.1, reviews:2544, base:98, cancel:true, breakfast:true, rooms:[['Double room',1],['Suite with kitchenette',1.45]]},
+    {id:10, name:'Pensão Bairro Alto', area:'Bairro Alto', x:418, y:522, stars:2, rating:7.4, reviews:1890, base:58, cancel:false, breakfast:false, rooms:[['Double room',1],['Twin room',.96]]},
+    {id:11, name:'Casa Belém Riverside', area:'Belém', x:95, y:642, stars:3, rating:8.8, reviews:655, base:112, cancel:true, breakfast:true, rooms:[['Double room',1],['Double with river view',1.25]]},
+    {id:12, name:'Hotel Rossio Central', area:'Baixa', x:505, y:535, stars:3, rating:8.3, reviews:4107, base:101, cancel:true, breakfast:false, rooms:[['Double room',1],['Twin room',.97],['Superior double',1.3]]},
+    {id:13, name:'Alfama Tile House', area:'Alfama', x:592, y:548, stars:4, rating:9.0, reviews:889, base:148, cancel:false, breakfast:true, rooms:[['Double room',1],['Double with terrace',1.3]]},
+    {id:14, name:'Graça Hilltop Hostel', area:'Graça', x:655, y:455, stars:0, rating:8.4, reviews:2210, base:39, cancel:true, breakfast:false, rooms:[['Private double, shared bathroom',1],['Private double with bathroom',1.35]]},
+  ];
+
+  // Deterministic fake prices so the prototype looks the same on every load
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  HOTELS.forEach(h => {
+    const r = rng(h.id * 7919 + 13);
+    let carriers = PROVIDERS.filter((p, i) => r() < (i === 0 ? .85 : .74));
+    if (carriers.length < 3) carriers = PROVIDERS.slice(0, 3);
+    h.carriers = carriers;
+    h.roomList = h.rooms.map(([name, mult]) => {
+      const offers = carriers.map(p => {
+        if (r() < .08) return { provider: p, f: null };
+        let f = mult * (.95 + r() * .15);
+        if (p === 'Hotel website' && r() < .45) f *= .95;
+        return { provider: p, f };
+      });
+      if (offers.every(o => o.f === null)) offers[0].f = mult;
+      return { name, offers };
+    });
+    h.dist = Math.hypot(h.x - LANDMARK.x, h.y - LANDMARK.y) * KM_PER_UNIT;
+  });
+
+  const state = {
+    nights: 3, guests: '2 adults', mode: 'total', sort: 'price', area: 'all',
+    filters: { budget:false, rated:false, cancel:false, breakfast:false },
+    expanded: new Set(), checkedAt: Date.now() - 4 * 60000,
+  };
+  const FILTER_NAMES = { budget:'Under €150 a night', rated:'Rated 8.5+', cancel:'Free cancellation', breakfast:'Breakfast included' };
+
+  const eur = new Intl.NumberFormat('en-IE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
+  const int = new Intl.NumberFormat('en-US');
+  const price = (h, o) => o.f === null ? null : Math.round(h.base * o.f * state.nights * TAX);
+  const shown = total => state.mode === 'total' ? total : Math.round(total / state.nights);
+  const plural = (n, one, many) => `${int.format(n)} ${n === 1 ? one : many}`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function derive(h){
+    let best = null, count = 0;
+    h.roomList.forEach((room, ri) => room.offers.forEach(o => {
+      const p = price(h, o);
+      if (p === null) return;
+      count++;
+      if (!best || p < best.price) best = { price:p, provider:o.provider, room:room.name, ri };
+    }));
+    h.best = best; h.count = count;
+    h.perNight = best.price / state.nights;
+  }
+
+  function passes(h, f){
+    if (state.area !== 'all' && h.area !== state.area) return false;
+    if (f.budget && h.perNight > BUDGET_PER_NIGHT) return false;
+    if (f.rated && !(h.rating >= 8.5)) return false;
+    if (f.cancel && !h.cancel) return false;
+    if (f.breakfast && !h.breakfast) return false;
+    return true;
+  }
+
+  const SORTS = {
+    price: (a, b) => a.best.price - b.best.price,
+    rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.best.price - b.best.price,
+    distance: (a, b) => a.dist - b.dist,
+    value: (a, b) => ((b.rating ?? 0) / b.perNight) - ((a.rating ?? 0) / a.perNight),
+  };
+
+  const word = r => r >= 9 ? 'Excellent' : r >= 8.5 ? 'Very good' : r >= 8 ? 'Good' : 'Fair';
+  const check = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const dash = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 7h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  function spreadHTML(h){
+    const ps = h.roomList[h.best.ri].offers.map(o => ({ provider:o.provider, p:price(h, o) })).filter(o => o.p !== null).sort((a, b) => a.p - b.p);
+    if (ps.length < 2) return `<div class="spread"><p class="spread-note">Only listed on ${esc(ps[0].provider)}</p></div>`;
+    const min = ps[0].p, max = ps[ps.length - 1].p, span = Math.max(max - min, 1);
+    const dots = ps.map(o => {
+      const left = max === min ? 50 : 4 + (o.p - min) / span * 92;
+      return `<span class="dot${o.p === min ? ' best' : ''}" style="left:${left.toFixed(1)}%" title="${esc(o.provider)}: ${eur.format(shown(o.p))}"></span>`;
+    }).reverse().join('');
+    const save = shown(max) - shown(min);
+    const note = save > 0
+      ? `<strong>${eur.format(save)} less</strong> than the priciest of ${ps.length} sites`
+      : `Same price on all ${ps.length} sites`;
+    return `<div class="spread" aria-label="${esc(h.best.room)} costs ${eur.format(shown(min))} to ${eur.format(shown(max))} across ${ps.length} sites">
+      <div class="track" aria-hidden="true">${dots}</div>
+      <p class="spread-note">${note}</p>
+    </div>`;
+  }
+
+  function compareHTML(h){
+    const rooms = h.roomList;
+    const colMin = rooms.map(room => Math.min(...room.offers.map(o => price(h, o)).filter(p => p !== null)));
+    const rows = h.carriers.map(p => {
+      const cells = rooms.map(room => price(h, room.offers.find(o => o.provider === p)));
+      const min = Math.min(...cells.filter(c => c !== null), Infinity);
+      return { p, cells, min };
+    }).sort((a, b) => a.min - b.min);
+    const unit = state.mode === 'total' ? `Totals for ${plural(state.nights, 'night', 'nights')}` : 'Prices per night';
+    return `<table>
+      <caption class="sr">Prices for ${esc(h.name)} by booking site and room</caption>
+      <thead><tr><th scope="col">Booking site</th>${rooms.map(r => `<th scope="col">${esc(r.name)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr><th scope="row">${esc(r.p)}</th>${r.cells.map((c, i) =>
+        c === null ? '<td class="out">Sold out</td>'
+                   : `<td class="num${c === colMin[i] ? ' best' : ''}">${eur.format(shown(c))}</td>`).join('')}</tr>`).join('')}
+      </tbody></table>
+      <p class="note">${unit}, taxes and fees included. The lowest price for each room is highlighted.</p>`;
+  }
+
+  function rowHTML(h, isCheapest){
+    const b = h.best;
+    const amount = eur.format(shown(b.price));
+    const unit = state.mode === 'total'
+      ? `for ${plural(state.nights, 'night', 'nights')}, all fees included`
+      : `a night, ${eur.format(b.price)} total with fees`;
+    const stars = h.stars ? `${h.stars}-star hotel` : 'Hostel';
+    const rating = h.rating == null
+      ? `<span>New, no reviews yet</span><span class="faint">${stars}</span>`
+      : `<span class="score num">${h.rating.toFixed(1)}</span><span>${word(h.rating)}</span><span class="faint">${plural(h.reviews, 'review', 'reviews')}, ${stars}</span>`;
+    const open = state.expanded.has(h.id);
+    return `<article class="row" id="h${h.id}" data-id="${h.id}">
+      <div class="info">
+        ${isCheapest ? '<p class="flag">Lowest price in these results</p>' : ''}
+        <h2 class="name">${esc(h.name)}</h2>
+        <p class="where">${esc(h.area)}, ${h.dist.toFixed(1)} km from Praça do Comércio</p>
+        <p class="rating">${rating}</p>
+        <ul class="perks">
+          <li class="${h.cancel ? 'yes' : 'no'}">${h.cancel ? check + 'Free cancellation' : dash + 'Non-refundable'}</li>
+          <li class="${h.breakfast ? 'yes' : 'no'}">${h.breakfast ? check + 'Breakfast included' : dash + 'No breakfast'}</li>
+        </ul>
+      </div>
+      <div class="price">
+        <p class="amount num">${amount}</p>
+        <p class="unit">${unit}</p>
+        <p class="source">${esc(b.room)} on ${esc(b.provider)}</p>
+        ${spreadHTML(h)}
+        <div class="actions">
+          <a class="btn btn-primary" href="#" data-go="${esc(b.provider)}">View deal</a>
+          <button class="btn btn-ghost" type="button" data-compare aria-expanded="${open}" aria-controls="c${h.id}">${open ? 'Hide prices' : `Compare ${h.count} prices`}</button>
+        </div>
+      </div>
+      <div class="compare" id="c${h.id}"${open ? '' : ' hidden'}>${compareHTML(h)}</div>
+    </article>`;
+  }
+
+  function emptyHTML(){
+    const active = Object.keys(state.filters).filter(k => state.filters[k]);
+    let tip = '';
+    let bestKey = null, bestN = 0;
+    active.forEach(k => {
+      const f = { ...state.filters, [k]: false };
+      const n = HOTELS.filter(h => passes(h, f)).length;
+      if (n > bestN) { bestN = n; bestKey = k; }
+    });
+    if (bestKey) tip = `<button class="btn btn-primary" type="button" data-drop="${bestKey}">Remove “${FILTER_NAMES[bestKey]}” to see ${plural(bestN, 'hotel', 'hotels')}</button>`;
+    else if (state.area !== 'all') tip = `<button class="btn btn-primary" type="button" data-allareas>Show all neighborhoods</button>`;
+    return `<div class="empty"><h2>No hotels match all of these filters</h2><p>Every hotel we found misses at least one of them. Loosen one filter to see more options.</p>${tip}</div>`;
+  }
+
+  const listEl = document.getElementById('list');
+  const pinsEl = document.getElementById('pins');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function minutesAgo(){
+    const m = Math.round((Date.now() - state.checkedAt) / 60000);
+    return m < 1 ? 'just now' : `${plural(m, 'minute', 'minutes')} ago`;
+  }
+
+  function render(){
+    HOTELS.forEach(derive);
+    const rows = HOTELS.filter(h => passes(h, state.filters)).sort(SORTS[state.sort]);
+    const cheapest = rows.length ? Math.min(...rows.map(h => h.best.price)) : null;
+
+    const where = state.area === 'all' ? 'Lisbon' : state.area;
+    document.getElementById('resultsTitle').textContent = `${plural(rows.length, 'hotel', 'hotels')} in ${where}`;
+    const unit = state.mode === 'total'
+      ? `Prices are the total for ${plural(state.nights, 'night', 'nights')} and ${state.guests}, taxes and fees included.`
+      : `Prices are per night for ${state.guests}, taxes and fees included.`;
+    document.getElementById('resultsSub').textContent = `Compared on ${PROVIDERS.length} booking sites, checked ${minutesAgo()}. ${unit}`;
+
+    listEl.innerHTML = rows.length ? rows.map(h => rowHTML(h, h.best.price === cheapest && rows.length > 1)).join('') : emptyHTML();
+
+    pinsEl.replaceChildren();
+    rows.slice().sort((a, b) => a.y - b.y).forEach(h => {
+      const label = eur.format(shown(h.best.price));
+      const w = label.length * 9.2 + 20;
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'pin' + (h.best.price === cheapest ? ' cheapest' : ''));
+      g.setAttribute('transform', `translate(${h.x} ${h.y})`);
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', `${h.name}, ${label}`);
+      g.dataset.id = h.id;
+      g.innerHTML = `<path d="M-6 -8 L0 0 L6 -8Z"/><rect x="${-w / 2}" y="-36" width="${w}" height="29" rx="14.5"/><text y="-16" text-anchor="middle">${label}</text>`;
+      pinsEl.appendChild(g);
+    });
+  }
+
+  // Highlight a hotel in both the list and the map
+  let hlId = null;
+  function highlight(id){
+    if (id === hlId) return;
+    if (hlId !== null){
+      document.getElementById('h' + hlId)?.classList.remove('hl');
+      pinsEl.querySelector(`[data-id="${hlId}"]`)?.classList.remove('active');
+    }
+    hlId = id;
+    if (id === null) return;
+    document.getElementById('h' + id)?.classList.add('hl');
+    const pin = pinsEl.querySelector(`[data-id="${id}"]`);
+    if (pin){ pin.classList.add('active'); pinsEl.appendChild(pin); }
+  }
+
+  function jumpTo(id){
+    const row = document.getElementById('h' + id);
+    if (!row) return;
+    document.body.classList.remove('map-open');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    row.classList.add('flash');
+    setTimeout(() => row.classList.remove('flash'), 1400);
+    row.querySelector('[data-go]')?.focus({ preventScroll: true });
+  }
+
+  let toastTimer;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Events
+  listEl.addEventListener('mouseover', e => { const r = e.target.closest('.row'); if (r) highlight(+r.dataset.id); });
+  listEl.addEventListener('mouseleave', () => highlight(null));
+  listEl.addEventListener('focusin', e => { const r = e.target.closest('.row'); if (r) highlight(+r.dataset.id); });
+  listEl.addEventListener('click', e => {
+    const cmp = e.target.closest('[data-compare]');
+    if (cmp){
+      const row = cmp.closest('.row'), id = +row.dataset.id, panel = row.querySelector('.compare');
+      const open = panel.hidden;
+      panel.hidden = !open;
+      cmp.setAttribute('aria-expanded', open);
+      open ? state.expanded.add(id) : state.expanded.delete(id);
+      cmp.textContent = open ? 'Hide prices' : `Compare ${HOTELS.find(h => h.id === id).count} prices`;
+      return;
+    }
+    const go = e.target.closest('[data-go]');
+    if (go){ e.preventDefault(); toast(`This would open ${go.dataset.go} in a new tab`); return; }
+    const drop = e.target.closest('[data-drop]');
+    if (drop){ setFilter(drop.dataset.drop, false); return; }
+    if (e.target.closest('[data-allareas]')){ state.area = 'all'; document.getElementById('area').value = 'all'; render(); }
+  });
+
+  pinsEl.addEventListener('mouseover', e => { const p = e.target.closest('.pin'); if (p) highlight(+p.dataset.id); });
+  pinsEl.addEventListener('mouseleave', () => highlight(null));
+  pinsEl.addEventListener('click', e => { const p = e.target.closest('.pin'); if (p) jumpTo(+p.dataset.id); });
+  pinsEl.addEventListener('keydown', e => {
+    const p = e.target.closest('.pin');
+    if (p && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); jumpTo(+p.dataset.id); }
+  });
+  pinsEl.addEventListener('focusin', e => { const p = e.target.closest('.pin'); if (p) highlight(+p.dataset.id); });
+
+  function setFilter(key, on){
+    state.filters[key] = on;
+    document.querySelector(`[data-filter="${key}"]`).setAttribute('aria-pressed', on);
+    render();
+  }
+  document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter, !state.filters[b.dataset.filter])));
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+
+  const areaSel = document.getElementById('area');
+  [...new Set(HOTELS.map(h => h.area))].sort().forEach(a => areaSel.add(new Option(a, a)));
+  areaSel.addEventListener('change', () => { state.area = areaSel.value; render(); });
+  document.getElementById('sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+  const checkin = document.getElementById('checkin'), checkout = document.getElementById('checkout');
+  document.getElementById('search').addEventListener('submit', e => {
+    e.preventDefault();
+    const nights = Math.round((new Date(checkout.value) - new Date(checkin.value)) / 86400000);
+    const bad = !(nights >= 1);
+    document.getElementById('dateErr').hidden = !bad;
+    document.getElementById('outField').classList.toggle('invalid', bad);
+    if (bad) return;
+    state.nights = nights;
+    state.guests = document.getElementById('guests').value;
+    state.checkedAt = Date.now();
+    render();
+    toast(`Prices updated for ${plural(nights, 'night', 'nights')}`);
+  });
+
+  document.getElementById('mapOpen').addEventListener('click', () => document.body.classList.add('map-open'));
+  document.getElementById('mapClose').addEventListener('click', () => document.body.classList.remove('map-open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('map-open'); });
+
+  const top = document.getElementById('top');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', top.offsetHeight + 'px')).observe(top);
+
+  // Read a search handed over from the landing page
+  const q = new URLSearchParams(location.search);
+  const whereIn = document.getElementById('where'), guestsIn = document.getElementById('guests');
+  if (q.get('where')) whereIn.value = q.get('where');
+  if (q.get('checkin')) checkin.value = q.get('checkin');
+  if (q.get('checkout')) checkout.value = q.get('checkout');
+  if (q.get('guests') && [...guestsIn.options].some(o => o.value === q.get('guests'))) guestsIn.value = q.get('guests');
+  const n = Math.round((new Date(checkout.value) - new Date(checkin.value)) / 86400000);
+  if (n >= 1) state.nights = n;
+  state.guests = guestsIn.value;
+  if (q.get('where') && !/lisbo/i.test(q.get('where'))){
+    const note = document.getElementById('protoNote');
+    note.textContent = `Prototype: you searched for “${q.get('where')}”, but this page only has sample hotels in Lisbon.`;
+    note.hidden = false;
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

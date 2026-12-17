@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotelGo: find the lowest price for any hotel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F0; --surface:#FFFFFF; --ink:#18222D; --ink-2:#2A3644; --muted:#56626D; --faint:#87929B;
+  --line:#D7DDE0; --line-soft:#E9EDEF; --skeleton:#E3E8EA;
+  --deal:#0A7A53; --deal-soft:#E1F1E9; --focus:#2B5BD7; --error:#B3261E;
+  --r-s:6px; --r-m:10px; --r-l:14px;
+  font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.45; color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+.btn{height:40px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;border-radius:var(--r-s);border:1px solid transparent;cursor:pointer;transition:transform 120ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,border-color 150ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--ink-2)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-link{height:auto;padding:0;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+
+/* Header */
+.top{padding:18px 0}
+.brand{font-weight:800;font-size:21px;letter-spacing:-0.03em;color:var(--ink);text-decoration:none}
+
+/* Hero search */
+.hero{padding:72px 0 64px;text-align:center}
+.hero h1{margin:0 auto;max-width:18ch;font-size:clamp(32px,5vw,50px);font-weight:800;letter-spacing:-0.035em;line-height:1.05}
+.hero .lede{margin:16px auto 0;max-width:52ch;font-size:17px;color:var(--muted)}
+
+.search{margin:36px auto 0;max-width:1000px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:0 1px 2px rgba(24,34,45,.06),0 8px 28px rgba(24,34,45,.08);text-align:left}
+.field{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:10px 18px;border-right:1px solid var(--line-soft);cursor:text}
+.field:focus-within{background:#F7F9F9}
+.field:first-child{border-radius:var(--r-l) 0 0 var(--r-l)}
+.field span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.field input,.field select{width:100%;min-width:0;height:28px;padding:0;font-size:16px;border:0;background:transparent;outline:none}
+.field input::placeholder{color:var(--faint)}
+.field.invalid span{color:var(--error)}
+.search .go{height:auto;margin:8px;padding:0 26px;font-size:16px;border-radius:10px}
+.form-error{max-width:1000px;margin:10px auto 0;text-align:left;font-size:14px;color:var(--error)}
+
+/* Nearby */
+.nearby{padding:8px 0 96px}
+.nearby-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-bottom:18px;padding-top:28px;border-top:1px solid var(--line)}
+.nearby-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.source{margin:4px 0 0;max-width:70ch;color:var(--muted);font-size:14px}
+.status{margin:0;color:var(--muted);font-size:14px}
+
+.ask{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);max-width:640px}
+.ask-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink)}
+.ask h3{margin:0;font-size:17px}
+.ask p{margin:4px 0 0;color:var(--muted)}
+.ask .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hotel{display:flex;flex-direction:column;min-width:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m)}
+.hotel:hover{border-color:#9AA6AF}
+.kind{margin:0;font-size:13px;color:var(--muted)}
+.hotel h3{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dist{margin:4px 0 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.hp{margin-top:auto;padding-top:16px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.hp .from{font-size:13px;color:var(--muted)}
+.hp .amt{font-size:22px;font-weight:800;letter-spacing:-0.02em}
+.hp .per{font-size:13px;color:var(--muted)}
+.hotel .btn{margin-top:12px;width:100%}
+
+.sk{pointer-events:none}
+.sk i{display:block;height:12px;border-radius:4px;background:var(--skeleton)}
+.sk i+i{margin-top:10px}
+.sk .w1{width:40%}.sk .w2{width:85%;height:16px}.sk .w3{width:60%}.sk .w4{width:45%;height:20px;margin-top:28px}.sk .w5{height:40px;margin-top:12px}
+
+.notice{padding:24px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r-m);max-width:640px}
+.notice h3{margin:0;font-size:17px}
+.notice p{margin:4px 0 14px;color:var(--muted)}
+.footnote{margin:16px 0 0;font-size:13px;color:var(--faint)}
+
+@media (max-width:960px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .hero{padding:40px 0 40px}
+  .search{grid-template-columns:1fr 1fr}
+  .field{border-right:0;border-bottom:1px solid var(--line-soft)}
+  .field:first-child{grid-column:1/-1;border-radius:var(--r-l) var(--r-l) 0 0}
+  .field.in{border-right:1px solid var(--line-soft)}
+  .field.guests{grid-column:1/-1}
+  .search .go{grid-column:1/-1;height:48px}
+}
+@media (max-width:520px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .ask{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap"><a class="brand" href="index.html">HotelGo</a></div></header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Find the lowest price for any hotel</h1>
+      <p class="lede">We check 7 booking sites at once and show the full price with taxes and fees, so you only have to search once.</p>
+
+      <form class="search" id="search" action="results.html" novalidate>
+        <label class="field" id="whereField"><span>Where</span>
+          <input id="where" name="where" placeholder="City, area or hotel name" autocomplete="off">
+        </label>
+        <label class="field in"><span>Check in</span><input id="checkin" name="checkin" type="date"></label>
+        <label class="field" id="outField"><span>Check out</span><input id="checkout" name="checkout" type="date"></label>
+        <label class="field guests"><span>Guests</span>
+          <select id="guests" name="guests">
+            <option value="1 adult">1 adult</option>
+            <option value="2 adults" selected>2 adults</option>
+            <option value="2 adults and 1 child">2 adults, 1 child</option>
+            <option value="3 adults">3 adults</option>
+          </select>
+        </label>
+        <button class="btn btn-primary go" type="submit">Search hotels</button>
+      </form>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="nearby" aria-labelledby="nearbyTitle">
+    <div class="wrap">
+      <div class="nearby-head">
+        <div>
+          <h2 id="nearbyTitle">Hotels near you</h2>
+          <p class="source" id="source" hidden></p>
+        </div>
+        <div id="headAction"></div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div id="nearbyBody"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  /* ---------- Search form ---------- */
+  const $ = id => document.getElementById(id);
+  const form = $('search'), where = $('where'), checkin = $('checkin'), checkout = $('checkout');
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const today = new Date(), tomorrow = new Date(Date.now() + 86400000);
+  checkin.value = iso(today); checkin.min = iso(today);
+  checkout.value = iso(tomorrow); checkout.min = iso(tomorrow);
+  checkin.addEventListener('change', () => {
+    const next = new Date(new Date(checkin.value).getTime() + 86400000);
+    checkout.min = next.toISOString().slice(0, 10);
+    if (!(checkout.value > checkin.value)) checkout.value = checkout.min;
+  });
+
+  function showFormError(msg, field){
+    $('formError').textContent = msg; $('formError').hidden = !msg;
+    document.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
+    if (field){ field.closest('.field').classList.add('invalid'); field.focus(); }
+  }
+  form.addEventListener('submit', e => {
+    if (!where.value.trim()){ e.preventDefault(); return showFormError('Enter a city, area or hotel name to search.', where); }
+    if (!(checkout.value > checkin.value)){ e.preventDefault(); return showFormError('Check out has to be at least one night after check in.', checkout); }
+    showFormError('');
+  });
+  where.addEventListener('input', () => { if (where.value.trim()) showFormError(''); });
+
+  function searchFor(place){
+    const q = new URLSearchParams({ where: place, checkin: checkin.value, checkout: checkout.value, guests: $('guests').value });
+    location.href = 'results.html?' + q;
+  }
+
+  /* ---------- Helpers ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function getJSON(url, opts = {}, ms = 9000){
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
+    try{
+      const res = await fetch(url, { ...opts, signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(t); }
+  }
+  function km(a, b){
+    const R = 6371, rad = x => x * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  const fmtKm = d => d < 1 ? `${Math.max(100, Math.round(d * 10) * 100)} m away` : `${d < 10 ? d.toFixed(1) : Math.round(d)} km away`;
+
+  /* ---------- UI states ---------- */
+  const body = $('nearbyBody'), status = $('status'), source = $('source'), headAction = $('headAction'), title = $('nearbyTitle');
+  let run = 0; // ignore results from an older request
+
+  function setHead(t, src, action){
+    title.textContent = t;
+    source.textContent = src || ''; source.hidden = !src;
+    headAction.innerHTML = action || '';
+  }
+  const pinIcon = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/></svg>';
+
+  function showAsk(){
+    setHead('Hotels near you');
+    status.textContent = '';
+    body.innerHTML = `<div class="ask">
+      <div class="ask-icon">${pinIcon}</div>
+      <div>
+        <h3>See hotels close to where you are</h3>
+        <p>Allow location access and we'll list hotels nearby. If you'd rather not, we'll use the approximate area of your internet connection instead.</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="allowLoc">Use my location</button>
+          <button class="btn btn-ghost" type="button" id="declineLoc">Use approximate area</button>
+        </div>
+      </div>
+    </div>`;
+    $('allowLoc').onclick = () => { localStorage.removeItem(CHOICE); usePrecise(); };
+    $('declineLoc').onclick = () => { localStorage.setItem(CHOICE, 'approx'); useApprox('declined'); };
+  }
+
+  function showLoading(msg){
+    status.textContent = msg;
+    body.innerHTML = `<ul class="grid" aria-hidden="true">${'<li class="hotel sk"><i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><i class="w5"></i></li>'.repeat(4)}</ul>`;
+  }
+
+  function showNotice(heading, text, buttonLabel, onClick){
+    status.textContent = '';
+    body.innerHTML = `<div class="notice"><h3>${esc(heading)}</h3><p>${esc(text)}</p>${buttonLabel ? `<button class="btn btn-ghost" type="button" id="noticeBtn">${esc(buttonLabel)}</button>` : ''}</div>`;
+    if (buttonLabel) $('noticeBtn').onclick = onClick;
+  }
+
+  /* ---------- Location ---------- */
+  const CHOICE = 'hotelgo-location-choice';
+
+  function usePrecise(){
+    const my = ++run;
+    setHead('Hotels near you');
+    showLoading('Waiting for location access. Check your browser for a prompt.');
+    navigator.geolocation.getCurrentPosition(async pos => {
+      if (my !== run) return;
+      const here = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      let place = null, country = null;
+      try{
+        const g = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${here.lat}&longitude=${here.lon}&localityLanguage=en`);
+        place = g.city || g.locality || null; country = g.countryCode || null;
+      } catch {}
+      if (my !== run) return;
+      loadHotels(my, here, { place, country, src: 'Using your device location.', precise: true });
+    }, err => {
+      if (my !== run) return;
+      useApprox(err.code === err.PERMISSION_DENIED ? 'denied' : 'failed');
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60000 });
+  }
+
+  async function useApprox(reason){
+    const my = ++run;
+    setHead('Hotels near you');
+    showLoading('Finding your approximate area');
+    let loc = null;
+    try{
+      const d = await getJSON('https://ipwho.is/');
+      if (!d.success) throw new Error(d.message);
+      loc = { lat: d.latitude, lon: d.longitude, city: d.city, region: d.region, country: d.country_code, isp: d.connection && (d.connection.isp || d.connection.org) };
+    } catch {
+      try{
+        const d = await getJSON('https://get.geojs.io/v1/ip/geo.json');
+        loc = { lat: +d.latitude, lon: +d.longitude, city: d.city, region: d.region, country: d.country_code, isp: d.organization_name };
+      } catch {}
+    }
+    if (my !== run) return;
+    if (!loc || !isFinite(loc.lat)){
+      setHead('Hotels near you');
+      return showNotice("We couldn't work out your location", 'Search for a city above to see hotels and prices.', 'Try again', () => useApprox(reason));
+    }
+    const why = {
+      declined: 'Showing the approximate area of your internet connection',
+      denied: "Location access is blocked, so we're showing the approximate area of your internet connection",
+      failed: "Your device couldn't share its location, so we're showing the approximate area of your internet connection",
+      unsupported: "Showing the approximate area of your internet connection",
+    }[reason];
+    const via = loc.isp ? ` (${loc.isp})` : '';
+    const src = `${why}${via}. This is often where your provider is based, so it can be off by several kilometres.`;
+    loadHotels(my, loc, { place: loc.city, country: loc.country, src, precise: false, region: loc.region });
+  }
+
+  /* ---------- Nearby hotels (OpenStreetMap) ---------- */
+  const OVERPASS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  async function overpass(here, radius){
+    const q = `[out:json][timeout:15];nwr["tourism"~"^(hotel|motel|guest_house|hostel)$"]["name"](around:${radius},${here.lat},${here.lon});out center tags 80;`;
+    let lastErr;
+    for (const url of OVERPASS){
+      try{
+        const d = await getJSON(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 15000);
+        return d.elements || [];
+      } catch (e){ lastErr = e; }
+    }
+    throw lastErr;
+  }
+
+  async function loadHotels(my, here, ctx){
+    const place = ctx.place || 'you';
+    setHead(`Hotels near ${place}`, ctx.src, ctx.precise ? '' : '<button class="btn btn-ghost" type="button" id="preciseBtn">Use precise location</button>');
+    if (!ctx.precise) $('preciseBtn').onclick = () => { localStorage.removeItem(CHOICE); usePrecise(); };
+    showLoading(`Finding hotels near ${place}`);
+    let els;
+    try{
+      els = await overpass(here, 5000);
+      if (my !== run) return;
+      if (els.filter(e => e.tags && e.tags.name).length < 8){
+        try{ els = await overpass(here, 15000); } catch { /* keep the closer results we already have */ }
+      }
+    } catch {
+      if (my !== run) return;
+      return showNotice("Nearby hotels didn't load", 'The map data service is busy. Try again, or search for a city above.', 'Try again', () => loadHotels(++run, here, ctx));
+    }
+    if (my !== run) return;
+
+    const seen = new Set();
+    const hotels = els.map(e => {
+      const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
+      if (!t.name || lat == null) return null;
+      const key = t.name.toLowerCase();
+      if (seen.has(key)) return null; seen.add(key);
+      return { name: t.name, kind: t.tourism, stars: parseInt(t.stars, 10) || 0, street: t['addr:street'] || '', d: km(here, { lat, lon }) };
+    }).filter(Boolean).sort((a, b) => a.d - b.d).slice(0, 8);
+
+    if (!hotels.length){
+      status.textContent = '';
+      return showNotice(`No hotels found near ${place}`, 'Search for a nearby city above to see hotels and prices.');
+    }
+    renderHotels(hotels, ctx, place);
+  }
+
+  /* Sample prices: the prototype has no price feed yet */
+  const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
+  const CUR = { CA:'CAD', US:'USD', GB:'GBP', AU:'AUD', NZ:'NZD', JP:'JPY', CH:'CHF', IN:'INR', MX:'MXN', BR:'BRL', SE:'SEK', NO:'NOK', DK:'DKK' };
+  const RATE = { USD:1, CAD:1.37, EUR:.92, GBP:.79, AUD:1.5, NZD:1.65, JPY:150, CHF:.88, INR:83, MXN:17, BRL:5, SEK:10.5, NOK:10.7, DKK:6.9 };
+  function samplePrice(h, cur){
+    let seed = 0; for (const c of h.name) seed = (seed * 31 + c.charCodeAt(0)) | 0;
+    const r = ((seed >>> 0) % 1000) / 1000;
+    const base = { hostel:38, motel:92, guest_house:104, hotel:148 }[h.kind] || 120;
+    return Math.round((base + h.stars * 28) * (.8 + r * .5) * RATE[cur]);
+  }
+  const KIND = { hotel:'Hotel', motel:'Motel', guest_house:'Guest house', hostel:'Hostel' };
+
+  function renderHotels(hotels, ctx, place){
+    const cur = CUR[ctx.country] || (EURO.includes(ctx.country) ? 'EUR' : 'USD');
+    const money = new Intl.NumberFormat('en-US', { style:'currency', currency:cur, maximumFractionDigits:0 });
+    status.textContent = '';
+    body.innerHTML = `<ul class="grid">${hotels.map((h, i) => `
+      <li class="hotel">
+        <p class="kind">${KIND[h.kind] || 'Hotel'}${h.stars ? `, ${h.stars} stars` : ''}</p>
+        <h3>${esc(h.name)}</h3>
+        <p class="dist">${fmtKm(h.d)}${h.street ? `, ${esc(h.street)}` : ''}</p>
+        <div class="hp"><span class="from">from</span><span class="amt num">${money.format(samplePrice(h, cur))}</span><span class="per">a night</span></div>
+        <button class="btn btn-ghost" type="button" data-i="${i}">Compare prices</button>
+      </li>`).join('')}</ul>
+      <p class="footnote">Hotel names and locations come from OpenStreetMap. Prices are sample data in this prototype.</p>`;
+    body.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+      const h = hotels[+b.dataset.i];
+      searchFor(ctx.place ? `${h.name}, ${ctx.place}` : h.name);
+    });
+  }
+
+  /* ---------- Start ---------- */
+  async function start(){
+    if (!('geolocation' in navigator) || !window.isSecureContext) return useApprox('unsupported');
+    let perm = 'prompt';
+    try{ perm = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch {}
+    if (perm === 'granted') return usePrecise();
+    if (perm === 'denied') return useApprox('denied');
+    if (localStorage.getItem(CHOICE) === 'approx') return useApprox('declined');
+    showAsk();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
