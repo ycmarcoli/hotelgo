@@ -27,3 +27,31 @@ You can check out the [create-t3-app GitHub repository](https://github.com/t3-os
 ## How do I deploy this?
 
 Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+
+## Stripe billing
+
+HotelGo has two plans: **Nomad** (free, the default) and **Traveler** ($10/month). Plans are defined in `src/lib/plans.ts`. A user is on Traveler while their Stripe subscription is `active`, `trialing` or `past_due` (Stripe is retrying a failed payment); otherwise they're on Nomad.
+
+How it fits together:
+
+- `/pricing` shows both plans. **Upgrade** opens Stripe Checkout; **Manage billing** / **Switch to Nomad** opens Stripe's billing portal (change card, invoices, cancel at period end).
+- `POST /api/stripe/webhook` receives Stripe events. Each event only says which customer changed; the app then re-reads that customer's subscription from Stripe (`syncStripeCustomer` in `src/server/stripe.ts`) and saves it in the `hotelgo_subscription` table, so late, repeated or out-of-order events can't leave the wrong plan. The pricing page also syncs right after checkout, so users don't wait on the webhook.
+- Use `getBillingStatus(userId)` on the server, or `api.billing.status` in tRPC, to check a user's plan before showing Traveler-only features.
+
+### Local setup (test mode)
+
+1. Copy your **test-mode** secret key from the [Stripe dashboard](https://dashboard.stripe.com/test/apikeys) into `.env` as `STRIPE_SECRET_KEY`.
+2. Create the billing table: `pnpm db:push`.
+3. Create the Traveler product, its $10/month price and the billing portal settings: `pnpm stripe:setup`. Running it again only creates what's missing.
+4. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then forward webhooks:
+   `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+   Put the `whsec_...` it prints in `.env` as `STRIPE_WEBHOOK_SECRET`, and restart `pnpm dev`.
+5. Sign in, open [localhost:3000/pricing](http://localhost:3000/pricing), and upgrade using the test card `4242 4242 4242 4242` with any future date and any CVC. The page should show **Your plan** on Traveler. Then use **Manage billing** to cancel, and check that the card shows the end date.
+
+### Production
+
+1. Set `STRIPE_SECRET_KEY` (live key) and `APP_URL` (e.g. `https://your-domain`) on your host.
+2. Run `pnpm stripe:setup --live --webhook-url=https://your-domain/api/stripe/webhook`. It creates the live price, the portal settings and the webhook endpoint, and prints the endpoint's signing secret once.
+3. Set that secret as `STRIPE_WEBHOOK_SECRET` on the host and redeploy.
+
+Without `STRIPE_SECRET_KEY` the app still runs, and the pricing page shows that billing isn't set up.

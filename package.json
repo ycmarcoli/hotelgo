@@ -17,6 +17,7 @@
     "lint:fix": "next lint --fix",
     "preview": "next build && next start",
     "start": "next start",
+    "stripe:setup": "node --env-file=.env scripts/stripe-setup.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "server-only": "^0.0.1",
+    "stripe": "^23.3.0",
     "superjson": "^2.2.1",
     "zod": "^3.24.2"
   },
