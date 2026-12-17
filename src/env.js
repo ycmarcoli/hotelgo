@@ -7,6 +7,10 @@ export const env = createEnv({
    * isn't built with invalid env vars.
    */
   server: {
+    AUTH_RESEND_KEY: z.string().optional(),
+    EMAIL_FROM: z.string().optional(),
+    STRIPE_PRICE_TRAVELER: z.string().optional(),
+    ANTHROPIC_API_KEY: z.string().optional(),
     AUTH_SECRET:
       process.env.NODE_ENV === "production"
         ? z.string()
@@ -46,6 +50,10 @@ export const env = createEnv({
    * middlewares) or client-side so we need to destruct manually.
    */
   runtimeEnv: {
+    AUTH_RESEND_KEY: process.env.AUTH_RESEND_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+    STRIPE_PRICE_TRAVELER: process.env.STRIPE_PRICE_TRAVELER,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,

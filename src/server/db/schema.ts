@@ -1,6 +1,13 @@
 import { relations } from "drizzle-orm";
 import { index, pgTableCreator, primaryKey } from "drizzle-orm/pg-core";
-import { type AdapterAccount } from "next-auth/adapters";
+import type { AdapterAccount } from "next-auth/adapters";
+import type {
+  HotelSuggestion,
+  Plan,
+  WatchStatus,
+  WatchKind,
+} from "~/lib/types";
+import type { Amenity } from "~/lib/filter/schema";
 
 /**
  * This is an example of how to use the multi-project schema feature of Drizzle ORM. Use the same
@@ -38,7 +45,14 @@ export const users = createTable("user", (d) => ({
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   name: d.varchar({ length: 255 }),
-  email: d.varchar({ length: 255 }).notNull(),
+  email: d.varchar({ length: 255 }).notNull().unique(),
+  timezone: d.text().notNull().default("UTC"),
+  plan: d.text().$type<Plan>().notNull().default("nomad"),
+  stripeCustomerId: d.text().unique(),
+  subscriptionStatus: d.text(),
+  emailAlertsEnabled: d.boolean().notNull().default(true),
+  freeAlertUsedAt: d.timestamp({ withTimezone: true }),
+  createdAt: d.timestamp({ withTimezone: true }).defaultNow().notNull(),
   emailVerified: d
     .timestamp({
       mode: "date",
@@ -142,3 +156,138 @@ export const verificationTokens = createTable(
 for (const table of [posts, users, accounts, sessions, verificationTokens]) {
   table.enableRLS();
 }
+
+export const hotels = createTable("hotel", (d) => ({
+  propertyToken: d.text().primaryKey(),
+  name: d.text().notNull(),
+  hotelClass: d.integer(),
+  guestRating: d.doublePrecision(),
+  reviewCount: d.integer(),
+  lat: d.doublePrecision(),
+  lng: d.doublePrecision(),
+  amenities: d.text().array().notNull().default([]),
+  imageUrl: d.text(),
+  lastSeenAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+})).enableRLS();
+
+export const hotelLookups = createTable("hotel_lookup", (d) => ({
+  query: d.text().primaryKey(),
+  suggestions: d.jsonb().$type<HotelSuggestion[]>().notNull(),
+  createdAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+})).enableRLS();
+
+export const watches = createTable(
+  "watch",
+  (d) => ({
+    id: d
+      .text()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: d
+      .varchar({ length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: d.text().$type<WatchKind>().notNull(),
+    placeQuery: d.text(),
+    propertyToken: d.text(),
+    hotelName: d.text(),
+    checkIn: d.date().notNull(),
+    checkOut: d.date().notNull(),
+    adults: d.integer().notNull().default(2),
+    childrenAges: d.integer().array().notNull().default([]),
+    maxPricePerNight: d.doublePrecision().notNull(),
+    minHotelClass: d.integer(),
+    minGuestRating: d.doublePrecision(),
+    amenities: d.text().array().$type<Amenity[]>().notNull().default([]),
+    freeCancellationOnly: d.boolean().notNull().default(false),
+    status: d.text().$type<WatchStatus>().notNull().default("active"),
+    pauseReason: d.text().$type<"plan" | "unsubscribe">(),
+    createdVia: d.text().$type<"form" | "ai">().notNull().default("form"),
+    lastCheckedAt: d.timestamp({ withTimezone: true }),
+    createdAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+  }),
+  (t) => [
+    index("watch_owner_idx").on(t.userId, t.status),
+    index("watch_due_idx").on(t.status, t.lastCheckedAt),
+  ],
+).enableRLS();
+
+export const priceChecks = createTable(
+  "price_check",
+  (d) => ({
+    id: d.serial().primaryKey(),
+    watchId: d.text().references(() => watches.id, { onDelete: "set null" }),
+    propertyToken: d.text().notNull(),
+    checkIn: d.date().notNull(),
+    checkOut: d.date().notNull(),
+    adults: d.integer().notNull(),
+    childrenAges: d.integer().array().notNull().default([]),
+    source: d.text(),
+    pricePerNight: d.doublePrecision().notNull(),
+    pricePerNightBeforeTaxes: d.doublePrecision(),
+    freeCancellation: d.boolean().notNull().default(false),
+    checkedAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+  }),
+  (t) => [
+    index("price_history_idx").on(t.propertyToken, t.checkedAt),
+    index("watch_history_idx").on(t.watchId, t.checkedAt),
+  ],
+).enableRLS();
+
+export const alerts = createTable(
+  "alert",
+  (d) => ({
+    id: d
+      .text()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    watchId: d
+      .text()
+      .notNull()
+      .references(() => watches.id, { onDelete: "cascade" }),
+    propertyToken: d.text().notNull(),
+    price: d.doublePrecision().notNull(),
+    source: d.text(),
+    link: d.text(),
+    freeCancellation: d.boolean().notNull().default(false),
+    isTeaser: d.boolean().notNull().default(false),
+    deliveryId: d.text(),
+    emailedAt: d.timestamp({ withTimezone: true }),
+    createdAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+  }),
+  (t) => [
+    index("watch_alert_idx").on(t.watchId, t.createdAt),
+    index("delivery_idx").on(t.emailedAt),
+  ],
+).enableRLS();
+
+export const alertState = createTable(
+  "alert_state",
+  (d) => ({
+    watchId: d
+      .text()
+      .notNull()
+      .references(() => watches.id, { onDelete: "cascade" }),
+    propertyToken: d.text().notNull(),
+    lastAlertedPrice: d.doublePrecision().notNull(),
+  }),
+  (t) => [primaryKey({ columns: [t.watchId, t.propertyToken] })],
+).enableRLS();
+
+export const serpapiCalls = createTable(
+  "serpapi_call",
+  (d) => ({
+    id: d.serial().primaryKey(),
+    engine: d.text().notNull(),
+    paramsHash: d.text().notNull(),
+    success: d.boolean().notNull(),
+    cached: d.boolean().notNull().default(false),
+    calledAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+    response: d.jsonb(),
+    pending: d.boolean().notNull().default(false),
+  }),
+  (t) => [
+    index("serpapi_time_idx").on(t.calledAt),
+    index("serpapi_cache_idx").on(t.paramsHash, t.calledAt),
+  ],
+).enableRLS();

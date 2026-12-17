@@ -7,6 +7,21 @@
  */
 
 export type PlanId = "nomad" | "traveler";
+export const PLAN_LIMITS = {
+  nomad: { area: 1, hotel: 0 },
+  traveler: { area: 5, hotel: 20 },
+} as const;
+export function canCreateWatch(
+  plan: PlanId,
+  kind: "area" | "hotel",
+  active: { area: number; hotel: number },
+) {
+  const limit = PLAN_LIMITS[plan][kind];
+  if (!limit) return { ok: false, reason: "upgrade_required" } as const;
+  if (active[kind] >= limit)
+    return { ok: false, reason: "limit_reached" } as const;
+  return { ok: true } as const;
+}
 
 export type Plan = {
   id: PlanId;
