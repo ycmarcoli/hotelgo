@@ -16,16 +16,16 @@ const property = {
 test("area and detail responses identify a hotel with a nightly price", () => {
   for (const offer of [parseProperties(area)[0], parseProperty(hotel)]) {
     expect(offer).toMatchObject({
-      propertyToken: expect.any(String),
-      name: expect.any(String),
-      lowestPrice: expect.any(Number),
+      propertyToken: expect.any(String) as unknown,
+      name: expect.any(String) as unknown,
+      lowestPrice: expect.any(Number) as unknown,
     });
   }
 });
 test("suggestions require a usable property token", () => {
   expect(parseSuggestions(autocomplete)[0]).toMatchObject({
-    propertyToken: expect.any(String),
-    name: expect.any(String),
+    propertyToken: expect.any(String) as unknown,
+    name: expect.any(String) as unknown,
   });
   expect(
     parseSuggestions({ suggestions: [{ value: "generic term" }] }),

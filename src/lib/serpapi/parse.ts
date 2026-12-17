@@ -56,8 +56,8 @@ const envelope = z.object({
     .catch(undefined),
 });
 
-function nightly(rate: z.infer<typeof rate>) {
-  return rate?.extracted_after_taxes_fees ?? rate?.extracted_lowest ?? null;
+function nightly(input: z.infer<typeof rate>) {
+  return input?.extracted_after_taxes_fees ?? input?.extracted_lowest ?? null;
 }
 
 function offer(raw: unknown, fallback: string | null): HotelOffer | null {
