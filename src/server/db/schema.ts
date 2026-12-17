@@ -106,3 +106,8 @@ export const verificationTokens = createTable(
   }),
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
+
+// Enable RLS separately to preserve the table types expected by the Auth.js adapter.
+for (const table of [posts, users, accounts, sessions, verificationTokens]) {
+  table.enableRLS();
+}
